@@ -1,0 +1,4027 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title id="pageTitle">嘉心｜脸蛋守护心 天麗計算機（年終特惠版）</title>
+    <meta name="description" content="嘉心｜脸蛋守护心 天麗計算機：選產品和數量，自動計算總金額（馬幣 RM）、總 PV、特惠贈品和位階業績獎金。我是嘉心，陪你健康变美🫶">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="嘉心｜脸蛋守护心 天麗計算機">
+    <meta property="og:description" content="選產品和數量，自動計算總金額（馬幣 RM）、總 PV、特惠贈品和位階業績獎金。我是嘉心，陪你健康变美🫶">
+    <meta property="og:locale" content="zh_TW">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="嘉心｜脸蛋守护心 天麗計算機">
+    <meta name="theme-color" content="#BFDCF5">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #3f6f99;
+            --primary-light: #eaf4fc;
+            --accent: #5b8db8;
+            --accent-light: #eaf4fc;
+            --rose: #3f6f99;
+            --rose-light: #eaf4fc;
+            --green: #3f6f99;
+            --green-light: #eaf4fc;
+            --surface: #ffffff;
+            --surface-2: #f6fafe;
+            --surface-3: #eef6fc;
+            --border: #d6e7f5;
+            --text-1: #1f3a52;
+            --text-2: #5b7387;
+            --text-3: #7fa8cc;
+            --shadow-color: 120 80% 20%;
+
+            --name-size: clamp(14px, 4vw, 18px);
+            --sub-size: clamp(10px, 3vw, 13px);
+            --alias-size: clamp(10px, 2.8vw, 12px);
+            --money-size: clamp(13px, 3.5vw, 16px);
+            --pv-size: clamp(9px, 2.5vw, 11px);
+            --label-size: clamp(11px, 3vw, 15px);
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: var(--surface-2);
+            background-image:
+                radial-gradient(ellipse 80% 60% at 50% -10%, rgba(91,141,184,0.12) 0%, transparent 70%),
+                radial-gradient(ellipse 60% 40% at 90% 80%, rgba(167,199,231,0.08) 0%, transparent 60%);
+            color: var(--text-1);
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .custom-scrollbar::-webkit-scrollbar { width: 0px; background: transparent; }
+
+        .item-name { font-size: var(--name-size) !important; font-weight: 900; line-height: 1.25; color: var(--text-1); }
+        .item-sub  { font-size: var(--sub-size) !important; font-weight: 700; }
+        .item-alias { font-size: var(--alias-size) !important; font-weight: 800; color: var(--green); }
+        .label-font { font-size: var(--label-size) !important; font-weight: 600; letter-spacing: 0.04em; }
+        .money-font { font-size: var(--money-size) !important; font-weight: 900; color: var(--rose); }
+        .pv-font { font-size: var(--pv-size) !important; font-weight: 800; color: var(--accent); }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: 0 2px 16px rgba(91,141,184,0.06), 0 1px 4px rgba(0,0,0,0.04);
+        }
+        .card-purple {
+            background: linear-gradient(135deg, #3f6f99 0%, #3f6f99 100%);
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(91,141,184,0.3);
+        }
+
+        .qty-wrap {
+            display: flex;
+            align-items: center;
+            background: var(--surface-3);
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            width: 96px;
+        }
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            min-width: 30px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900;
+            font-size: 18px;
+            color: var(--primary);
+            transition: background 0.15s;
+            flex-shrink: 0;
+            touch-action: manipulation;
+        }
+        .qty-btn:active { background: var(--primary-light); }
+        .qty-input {
+            flex: 1;
+            min-width: 0;
+            text-align: center;
+            font-weight: 900;
+            background: transparent;
+            outline: none;
+            font-size: 13px;
+            color: var(--text-1);
+        }
+
+        @keyframes toast-in {
+            from { opacity: 0; transform: translate(-50%,-40%) scale(0.9); }
+            to   { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+        }
+        .toast-animate { animation: toast-in 0.2s ease-out forwards; }
+
+        .promo-pulse {
+            animation: pulse 2s cubic-bezier(0.4,0,0.6,1) infinite;
+            color: #3f6f99; font-weight: 800;
+            font-size: clamp(9px,2.5vw,11px);
+        }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+        .rank-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            background: linear-gradient(135deg,#3f6f99,#5b8db8);
+            color: white; border-radius: 99px;
+            padding: 2px 10px;
+            font-size: clamp(10px,2.8vw,12px);
+            font-weight: 900;
+            box-shadow: 0 2px 8px rgba(91,141,184,0.35);
+        }
+
+        .bonus-box {
+            background: linear-gradient(135deg, rgba(91,141,184,0.08), rgba(167,199,231,0.05));
+            border: 1.5px solid rgba(91,141,184,0.15);
+            border-radius: 14px;
+        }
+
+        .gradient-text {
+            background: linear-gradient(90deg, #3f6f99, #5b8db8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .product-row { transition: background 0.1s; }
+        .product-row:active { background: var(--primary-light); }
+
+        .bottom-bar {
+            background: rgba(255,255,255,0.96);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1.5px solid var(--border);
+            box-shadow: 0 -4px 24px rgba(91,141,184,0.08);
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+            will-change: transform, opacity;
+        }
+        .bottom-bar.bottom-bar-hidden {
+            transform: translateY(120%) !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        .section-label {
+            font-size: clamp(10px,2.8vw,12px);
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-2);
+        }
+
+        .orderer-chip {
+            display: inline-flex; align-items: center; gap: 5px;
+            background: linear-gradient(135deg,#eaf4fc,#d6e9f8);
+            border: 1.5px solid #5b8db8;
+            border-radius: 10px;
+            padding: 3px 10px;
+            font-size: clamp(11px,3vw,13px);
+            font-weight: 900;
+            color: #2c567a;
+        }
+
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%233f6f99' stroke-width='3'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 28px !important;
+        }
+
+        .currency-toggle {
+            display: flex;
+            align-items: center;
+            background: var(--surface-3);
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 2px;
+            width: 100%;
+            min-width: 0;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+        .currency-btn {
+            flex: 1;
+            min-width: 0;
+            padding: 5px 4px;
+            border-radius: 9px;
+            font-size: clamp(9.5px, 2.7vw, 12px);
+            font-weight: 900;
+            color: var(--text-2);
+            transition: all 0.2s ease;
+            border: none;
+            cursor: pointer;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .currency-btn.active {
+            background: linear-gradient(135deg, #3f6f99, #3f6f99);
+            color: white;
+            box-shadow: 0 2px 8px rgba(91,141,184,0.3);
+        }
+        .mode-btn {
+            flex: 1;
+            min-width: 0;
+            padding: 5px 4px;
+            border-radius: 9px;
+            font-size: clamp(9.5px, 2.7vw, 12px);
+            font-weight: 900;
+            color: var(--text-2);
+            transition: all 0.2s ease;
+            border: none;
+            cursor: pointer;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .mode-btn.active {
+            background: linear-gradient(135deg, #4a7ca8, #3a6589);
+            color: white;
+            box-shadow: 0 2px 8px rgba(91,141,184,0.35);
+        }
+        #btnModeAnniversary.active {
+            background: linear-gradient(135deg, #3f6f99, #2c567a);
+            color: white;
+            box-shadow: 0 2px 8px rgba(91,141,184,0.35);
+        }
+        #btnModeRegular.active {
+            background: linear-gradient(135deg, #4a7ca8, #3a6589);
+            color: white;
+            box-shadow: 0 2px 8px rgba(91,141,184,0.35);
+        }
+
+        /* Screenshot loading overlay */
+        #screenshotOverlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(31,58,82,0.7);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 12px;
+        }
+        #screenshotOverlay.active { display: flex; }
+        #screenshotOverlay .spinner {
+            width: 44px; height: 44px;
+            border: 4px solid rgba(255,255,255,0.2);
+            border-top-color: #7fa8cc;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        #screenshotOverlay p {
+            color: white; font-weight: 900; font-size: 14px; letter-spacing: 0.06em;
+        }
+
+        /* Screenshot-specific: snapshot target */
+        #snapshotTarget {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: white;
+        }
+
+        /* Image preview modal */
+        #imagePreviewModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9998;
+            background: rgba(20,42,62,0.93);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            overflow-y: auto;
+        }
+        #imagePreviewModal.active { display: flex; }
+        #imagePreviewModal .preview-header {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            flex-shrink: 0;
+        }
+        #imagePreviewModal .hint-box {
+            background: rgba(91,141,184,0.18);
+            border: 1.5px solid rgba(91,141,184,0.5);
+            border-radius: 16px;
+            padding: 10px 16px;
+            margin: 0 12px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            max-width: 576px;
+            width: calc(100% - 24px);
+            flex-shrink: 0;
+        }
+        #imagePreviewModal img {
+            width: calc(100% - 24px);
+            max-width: 576px;
+            border-radius: 16px;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+            margin: 0 12px 24px;
+            display: block;
+        }
+    
+        /* Quote Marquee - 天麗語錄 */
+        .quote-marquee-container {
+            display: flex;
+            align-items: center;
+            background: linear-gradient(90deg, rgba(91,141,184,0.08), rgba(167,199,231,0.06), rgba(91,141,184,0.08));
+            border: 1.5px solid rgba(91,141,184,0.25);
+            border-radius: 999px;
+            padding: 3px 8px;
+            overflow: hidden;
+            height: 30px;
+            max-width: 100%;
+            box-shadow: 0 2px 10px rgba(91,141,184,0.08);
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            transition: transform 0.15s ease;
+        }
+        .quote-marquee-container:active {
+            transform: scale(0.99);
+        }
+        .quote-marquee-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            background: linear-gradient(135deg, #3f6f99 0%, #5b8db8 50%, #5b8db8 100%);
+            color: white;
+            font-size: 10.5px;
+            font-weight: 900;
+            padding: 2px 8px;
+            height: 22px;
+            border-radius: 999px;
+            flex-shrink: 0;
+            margin-right: 8px;
+            box-shadow: 0 2px 8px rgba(91,141,184,0.25);
+            line-height: 1;
+        }
+        .quote-marquee-track {
+            flex: 1;
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+            height: 100%;
+            display: flex;
+            align-items: center;
+        }
+        .quote-marquee-content {
+            display: inline-flex;
+            align-items: center;
+            height: 100%;
+            line-height: 1;
+            padding-left: 100%;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #3f6f99;
+            white-space: nowrap;
+            will-change: transform;
+            animation: quoteScroll 8.5s linear infinite;
+        }
+        .quote-marquee-content .highlight-name {
+            color: #3f6f99;
+            font-weight: 900;
+            text-shadow: 0 1px 2px rgba(91,141,184,0.2);
+        }
+        @keyframes quoteScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* Bulletin Board - 公佈欄 */
+        .bulletin-container {
+            display: flex;
+            align-items: center;
+            background: linear-gradient(90deg, rgba(167,199,231,0.09), rgba(167,199,231,0.06), rgba(167,199,231,0.09));
+            border: 1.5px solid rgba(167,199,231,0.28);
+            border-radius: 999px;
+            padding: 3px 10px;
+            overflow: hidden;
+            height: 32px;
+            width: 100%;
+            max-width: 100%;
+            box-shadow: 0 2px 10px rgba(167,199,231,0.08);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+        @media (hover: hover) and (pointer: fine) {
+            .bulletin-container:hover {
+                border-color: rgba(167,199,231,0.6);
+                background: linear-gradient(90deg, rgba(167,199,231,0.14), rgba(167,199,231,0.09), rgba(167,199,231,0.14));
+                box-shadow: 0 3px 12px rgba(167,199,231,0.15);
+            }
+            .bulletin-container:hover .bulletin-marquee-content {
+                animation-play-state: paused;
+            }
+            .bulletin-container:hover .bulletin-chevron {
+                opacity: 1;
+                transform: translateX(2px);
+            }
+        }
+        .bulletin-container:active {
+            transform: scale(0.99);
+        }
+        .bulletin-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            background: linear-gradient(135deg, #5b8db8 0%, #4a7ca8 100%);
+            color: white;
+            font-size: 10.5px;
+            font-weight: 900;
+            padding: 2px 8px;
+            height: 22px;
+            border-radius: 999px;
+            flex-shrink: 0;
+            margin-right: 8px;
+            box-shadow: 0 2px 8px rgba(167,199,231,0.3);
+            line-height: 1;
+        }
+        .bulletin-track {
+            flex: 1;
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            min-width: 0;
+        }
+        .bulletin-marquee-content {
+            display: inline-flex;
+            align-items: center;
+            height: 100%;
+            line-height: 1;
+            padding-left: 100%;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #2c567a;
+            white-space: nowrap;
+            will-change: transform;
+            animation: bulletinScroll 10.5s linear infinite;
+        }
+        @keyframes bulletinScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+        .bulletin-count-tag {
+            font-size: 10px;
+            font-weight: 900;
+            color: #3f6f99;
+            background: rgba(167,199,231,0.18);
+            border-radius: 999px;
+            padding: 1.5px 6px;
+            margin-left: 6px;
+            margin-right: 2px;
+            flex-shrink: 0;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+        .bulletin-chevron {
+            color: #3f6f99;
+            opacity: 0.7;
+            margin-left: 2px;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        /* Feedback Box & Flash */
+        .feedback-box {
+            transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+        }
+        .feedback-box:focus {
+            border-color: var(--primary) !important;
+            background: #ffffff !important;
+            box-shadow: 0 0 0 3px rgba(91,141,184,0.15);
+        }
+        .feedback-box::placeholder {
+            color: #8aa3b8;
+            font-weight: 500;
+        }
+        @keyframes flashBorder {
+            0%, 100% {
+                border-color: var(--border);
+                box-shadow: none;
+            }
+            25%, 75% {
+                border-color: var(--primary);
+                box-shadow: 0 0 0 4px rgba(91,141,184,0.4);
+            }
+            50% {
+                border-color: #5b8db8;
+                box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.5);
+            }
+        }
+        .feedback-flash {
+            animation: flashBorder 0.8s ease-in-out;
+        }
+
+        /* ===== 嘉心版：Baby Blue × White 設計 ===== */
+        body {
+            background: #ffffff;
+            background-image:
+                radial-gradient(ellipse 90% 50% at 50% -8%, rgba(167,199,231,0.38) 0%, transparent 70%),
+                radial-gradient(ellipse 60% 40% at 100% 100%, rgba(191,221,245,0.35) 0%, transparent 65%);
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid #d6e7f5;
+            border-radius: 24px;
+            box-shadow: 0 6px 24px rgba(91,141,184,0.12), 0 1px 3px rgba(91,141,184,0.08);
+        }
+        header.card {
+            background: linear-gradient(180deg, #eaf4fc 0%, #ffffff 72%);
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #3f6f99, #5b8db8 55%, #7fa8cc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .bottom-bar {
+            background: linear-gradient(180deg, #eaf4fc 0%, #d6e9f8 100%);
+            border-top: 1.5px solid #bfdcf5;
+            box-shadow: 0 -6px 24px rgba(91,141,184,0.16);
+        }
+        .qty-btn { color: #3f6f99; }
+        .qty-wrap { background: #f4f9fd; border-color: #cfe4f5; }
+        #searchInput {
+            border: 1.5px solid #cfe4f5 !important;
+            box-shadow: 0 4px 18px rgba(91,141,184,0.12) !important;
+            background: #ffffff !important;
+        }
+        .currency-btn.active, .mode-btn.active, #btnModeAnniversary.active, #btnModeRegular.active {
+            background: linear-gradient(135deg, #5b8db8, #3f6f99) !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 8px rgba(63,111,153,0.28) !important;
+        }
+
+        /* 嘉心版：語言切換（中文 / English） */
+        .lang-switch {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            margin-top: 8px;
+            padding: 3px;
+            background: #eaf4fc;
+            border: 1.5px solid #bfdcf5;
+            border-radius: 999px;
+            box-shadow: inset 0 1px 2px rgba(91,141,184,0.10), 0 2px 8px rgba(91,141,184,0.10);
+        }
+        .lang-btn {
+            border: none;
+            background: transparent;
+            color: #3f6f99;
+            font-weight: 900;
+            font-size: 12px;
+            line-height: 1;
+            padding: 6px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            letter-spacing: 0.02em;
+            transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+            touch-action: manipulation;
+        }
+        html[lang="en"] .header-en-sub { display: none; }
+        .lang-btn.active {
+            background: linear-gradient(135deg, #5b8db8, #3f6f99);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(63,111,153,0.28);
+        }
+    </style>
+</head>
+<body style="padding-bottom: calc(130px + env(safe-area-inset-bottom));">
+
+    <div class="max-w-2xl mx-auto p-3 text-left">
+
+    <!-- HEADER -->
+    <header class="card p-4 mb-4 relative">
+        <!-- 重置按鈕（絕對定位在右上角，不影響標題完美置中） -->
+        <button type="button" onclick="resetAll()" title="重置清單" data-i18n-title="resetTitle"
+            class="absolute top-4 right-4 w-10 h-10 shrink-0 flex items-center justify-center rounded-2xl border active:scale-90 transition-all z-10"
+            style="background:var(--surface-3);border-color:var(--border);color:var(--text-2);">
+            <i data-lucide="rotate-ccw" class="w-5 h-5 pointer-events-none"></i>
+        </button>
+
+        <div>
+            <!-- 標題區塊（100% 完美置中） -->
+            <div class="text-center px-8">
+                <h1 class="text-2xl font-black flex items-baseline justify-center gap-2 flex-wrap">
+                    <span class="gradient-text" data-i18n="h1a">天麗</span>
+                    <span class="text-slate-700" data-i18n="h1b">計算機</span>
+                </h1>
+                <p class="text-slate-400 text-[11px] font-black tracking-[0.18em] mt-0.5 uppercase header-en-sub">TENLEAD CALCULATOR</p>
+                <p style="color:var(--accent);font-size:11px;font-weight:800;margin-top:2px;">嘉心｜脸蛋守护心</p>
+                <p style="color:var(--text-3);font-size:11px;font-weight:700;margin-top:2px;">我是嘉心，陪你健康变美🫶</p>
+                <p id="headerEnSlogan" style="color:var(--text-3);font-size:11px;font-weight:700;margin-top:1px;">I'm Jiaxin, here to help you glow healthy 🫶</p>
+                <!-- 語言切換 中文 / English -->
+                <div class="lang-switch" role="group" aria-label="語言 / Language">
+                    <button type="button" id="btnLangZh" class="lang-btn active" onclick="setLanguage('zh')" aria-pressed="true">中文</button>
+                    <button type="button" id="btnLangEn" class="lang-btn" onclick="setLanguage('en')" aria-pressed="false">English</button>
+                </div>
+            </div>
+
+            <!-- 公佈欄 (來自 Google Sheet「公佈欄」頁籤) -->
+            <div id="bulletinBoardContainer" class="bulletin-container mt-3" style="display:none;" onclick="openBulletinModal()" title="點擊查看公佈欄詳情" data-i18n-title="bulletinTitle">
+                <div class="bulletin-badge">
+                    <i data-lucide="megaphone" class="w-3 h-3 text-white shrink-0"></i>
+                    <span data-i18n="bulletin">公佈欄</span>
+                </div>
+                <div class="bulletin-track">
+                    <span id="bulletinTickerText" class="bulletin-marquee-content"></span>
+                </div>
+                <span id="bulletinCountTag" class="bulletin-count-tag">1/1</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 bulletin-chevron shrink-0"></i>
+            </div>
+
+            <!-- 控制欄位區域（版本與幣別切換、訂購人與位階） -->
+            <div class="mt-4 flex flex-col gap-3 text-left">
+                <div class="flex flex-col gap-3 md:flex-row md:items-center">
+                    <div class="flex items-center gap-2 w-full">
+                        <label style="font-size:clamp(11px,3vw,13px);font-weight:800;color:var(--primary);white-space:nowrap;flex-shrink:0;" data-i18n="modeLabel">活動版本：</label>
+                        <div class="currency-toggle" style="flex:1; min-width:0;">
+                            <button type="button" id="btnModeRegular" onclick="setAppMode('regular')" class="mode-btn" data-i18n="modeRegular">☀️ 平日版</button>
+                            <button type="button" id="btnModeAnniversary" onclick="setAppMode('anniversary')" class="mode-btn active" data-i18n="modeAnniversary">🎉 年終特惠版</button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="flex flex-col gap-3 md:flex-row md:items-center">
+                    <div class="flex items-center gap-2 w-full md:w-1/2">
+                        <label style="font-size:clamp(11px,3vw,13px);font-weight:800;color:var(--primary);white-space:nowrap;flex-shrink:0;" data-i18n="ordererLabel">訂購人：</label>
+                        <input type="text" id="ordererInput" placeholder="姓名" data-i18n-placeholder="namePh"
+                            style="flex:1; min-width:0; border:1.5px solid var(--border); border-radius:10px; padding:5px 8px; font-size:clamp(11px,3vw,13px); font-weight:700; color:var(--text-1); background:var(--surface-3); outline:none;"
+                            onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border)'"
+                            oninput="updateOrderer()">
+                    </div>
+
+                    <div class="flex items-center gap-2 w-full md:w-1/2">
+                        <label style="font-size:clamp(11px,3vw,13px);font-weight:800;color:var(--primary);white-space:nowrap;flex-shrink:0;" data-i18n="rankLabel">位階：</label>
+                        <select id="rankSelect" onchange="updateTotals()"
+                            style="flex:1; min-width:0; border:1.5px solid var(--border); border-radius:10px; padding:5px 8px; font-size:clamp(11px,3vw,13px); font-weight:700; color:var(--text-1); background:var(--surface-3); outline:none;"
+                            onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border)'">
+                            <option value="0" data-rank-zh="新朋友">新朋友</option>
+                            <option value="0.25" data-rank-zh="專員" data-rank-pct="25%">專員 (25%)</option>
+                            <option value="0.30" data-rank-zh="主任" data-rank-pct="30%">主任 (30%)</option>
+                            <option value="0.35" data-rank-zh="經理" data-rank-pct="35%">經理 (35%)</option>
+                            <option value="0.37" data-rank-zh="寶石" data-rank-pct="37%">寶石 (37%)</option>
+                            <option value="0.38" data-rank-zh="鑽石" data-rank-pct="38%">鑽石 (38%)</option>
+                            <option value="0.39" data-rank-zh="金鑽" data-rank-pct="39%">金鑽 (39%)</option>
+                            <option value="0.40" data-rank-zh="顧問" data-rank-pct="40%">顧問 (40%)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 週年慶特惠版資訊區 -->
+            <div id="anniversaryPromoArea" class="mt-3 space-y-2">
+                <p id="anniversaryHeaderTitle" style="color:var(--rose);font-size:clamp(11px,3vw,13px);font-weight:900;" class="flex items-center gap-1">
+                    <i data-lucide="calendar" class="w-4 h-4 shrink-0"></i> <span data-i18n="promoHeader">【年終特惠最終回・國際限定】2027/1/7(四) ～ 2027/1/15(五)</span>
+                </p>
+                <div id="anniversaryPromoCard" style="background:var(--rose-light);border:1px solid #cfe4f5;border-radius:14px;padding:10px 12px;">
+                    <p style="color:#2c567a;font-size:clamp(10px,2.8vw,12px);font-weight:900;margin-bottom:4px;" data-i18n="giftPlanTitle">🎁【消費回饋 / 贈品方案】</p>
+                    <div style="display:grid;grid-template-columns:1fr;gap:3px 8px;">
+                        <span style="font-size:clamp(9px,2.5vw,11px);font-weight:700;color:#3f6f99;"><span style="color:var(--text-1);" data-i18n="gift32Label">單筆達 3.2萬 PV：</span><span data-i18n="gift32">贈 1 + 9 + C粉</span> <span style="color:#5b7387;" data-i18n="gift32Value">(價值 RM 1,235)</span></span>
+                        <span style="font-size:clamp(9px,2.5vw,11px);font-weight:700;color:#3f6f99;"><span style="color:var(--text-1);" data-i18n="gift50Label">單筆達 5.0萬 PV：</span><span data-i18n="gift50">贈 1 + 6A + 9 + C粉</span> <span style="color:#5b7387;" data-i18n="gift50Value">(價值 RM 1,860)</span></span>
+                        <span style="font-size:clamp(9px,2.3vw,10px);font-weight:700;color:#5b7387;margin-top:2px;"><span data-i18n="promoHours">吉隆坡櫃台：2027/1/7 12:30 ~ 2027/1/15 19:00 ｜ 國際天麗購：2027/1/7 00:00 ~ 2027/1/15 23:59</span></span>
+                        <span style="font-size:clamp(9px,2.3vw,10px);font-weight:700;color:#2c567a;" data-i18n="promoNote">※ 活動限單筆消費計算，不可併單或累計</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 平日版資訊區（填上各個位階的回饋%） -->
+            <div id="regularPromoArea" class="mt-3 space-y-2" style="display:none;">
+                <p id="regularHeaderTitle" style="color:var(--primary);font-size:clamp(11px,3vw,13px);font-weight:900;" class="flex items-center gap-1">
+                    <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i><span data-i18n="regularHeader">依〈位階〉享有「業績獎金」回饋％</span>
+                </p>
+                <div id="regularRankCard" style="background:#f2f8fd;border:1.5px solid #cfe4f5;border-radius:14px;padding:11px 13px;">
+                    <div style="display:grid;grid-template-columns:repeat(2, 1fr);gap:4px 10px;" class="sm:grid-cols-4">
+                        <span style="font-size:clamp(9px,2.5vw,11px);font-weight:700;color:var(--text-1);"><span style="color:#3f6f99;font-weight:900;" data-i18n="rankSpecialist">專員：</span>25%</span>
+                        <span style="font-size:clamp(9px,2.5vw,11px);font-weight:700;color:var(--text-1);"><span style="color:#3f6f99;font-weight:900;" data-i18n="rankSupervisor">主任：</span>30%</span>
+                        <span style="font-size:clamp(9px,2.5vw,11px);font-weight:700;color:var(--text-1);"><span style="color:#3f6f99;font-weight:900;" data-i18n="rankManager">經理：</span>35%</span>
+                        <span style="font-size:clamp(9px,2.5vw,11px);font-weight:700;color:var(--text-1);"><span style="color:#3f6f99;font-weight:900;" data-i18n="rankGem">寶石：</span>37%</span>
+                        <span style="font-size:clamp(9px,2.5vw,11px);font-weight:700;color:var(--text-1);"><span style="color:#3f6f99;font-weight:900;" data-i18n="rankDiamond">鑽石：</span>38%</span>
+                        <span style="font-size:clamp(9px,2.5vw,11px);font-weight:700;color:var(--text-1);"><span style="color:#3f6f99;font-weight:900;" data-i18n="rankGoldDiamond">金鑽：</span>39%</span>
+                        <span style="font-size:clamp(9px,2.5vw,11px);font-weight:700;color:var(--text-1);"><span style="color:#3f6f99;font-weight:900;" data-i18n="rankConsultant">顧問：</span>40%</span>
+                        <span style="font-size:clamp(9px,2.5vw,11px);font-weight:700;color:var(--text-1);"><span style="color:#3f6f99;font-weight:900;" data-i18n="rankNewFriend">新朋友：</span><span data-i18n="newFriendUpgrade">超過2.8萬PV → 專員</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 新品保健食品專案：買 6 送 2（僅年終特惠版顯示） -->
+            <div id="healthPromoNote" class="mt-2">
+                <p style="color:var(--green);font-size:clamp(11px,3vw,13px);font-weight:800;" class="flex items-center gap-1">
+                    <i data-lucide="leaf" class="w-4 h-4 shrink-0"></i> <span data-i18n="healthPromo">新品保健食品：買 6 送 2 (限同品項)｜天植萃精華飲、速活氧(預購)、青春元素-C初妍口含錠</span>
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- SEARCH -->
+    <div class="relative mb-4 sticky top-3 z-30">
+        <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style="color:var(--text-3);"></i>
+        <input type="text" id="searchInput" oninput="renderTable()" placeholder="搜尋產品名稱、編號..." data-i18n-placeholder="searchPh"
+            style="width:100%;padding:14px 16px 14px 42px;border-radius:16px;border:none;
+                   box-shadow:0 4px 20px rgba(91,141,184,0.1), 0 1px 4px rgba(0,0,0,0.05);
+                   ring:2px solid var(--primary);background:rgba(255,255,255,0.95);
+                   font-size:clamp(13px,3.5vw,16px);font-weight:600;color:var(--text-1);outline:none;
+                   backdrop-filter:blur(12px);">
+    </div>
+
+    <!-- TABLE -->
+    <div class="card overflow-hidden mb-6">
+        <div style="background:var(--surface-3);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;">
+            <div style="flex:1;color:var(--text-2);" class="label-font" data-i18n="productName">產品名稱</div>
+            <div style="width:100px;flex-shrink:0;text-align:center;color:var(--text-2);" class="label-font" data-i18n="qty">數量</div>
+            <div style="width:86px;flex-shrink:0;text-align:right;color:var(--text-2);" class="label-font" data-i18n="subtotal">小計</div>
+        </div>
+        <!-- 保養品區塊 -->
+        <div onclick="toggleSection('skincare')"
+            style="background:#bfdcf5;border-bottom:1px solid var(--border);padding:7px 14px;cursor:pointer;user-select:none;"
+            class="section-label flex items-center justify-between transition-all hover:brightness-95 active:scale-[0.995]">
+            <div class="flex items-center gap-2">
+                <span data-i18n="skincare">保養品</span>
+                <span id="skincareBadge" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full text-white" style="background:#3f6f99;">0 件</span>
+            </div>
+            <div class="flex items-center gap-1 text-[11px] font-bold text-sky-900">
+                <i data-lucide="chevron-down" id="skincareChevron" class="w-4 h-4 transition-transform duration-200" style="transform:rotate(0deg);"></i>
+            </div>
+        </div>
+        <div id="skincareContainer" class="divide-y transition-all" style="--tw-divide-color:var(--border);"></div>
+
+        <!-- 保健品區塊 -->
+        <div onclick="toggleSection('health')"
+            style="background:#d6e9f8;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:7px 14px;cursor:pointer;user-select:none;"
+            class="section-label flex items-center justify-between transition-all hover:brightness-95 active:scale-[0.995]">
+            <div class="flex items-center gap-2">
+                <span data-i18n="health">保健品</span>
+                <span id="healthBadge" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full text-white" style="background:#3f6f99;">0 件</span>
+            </div>
+            <div class="flex items-center gap-1 text-[11px] font-bold text-sky-900">
+                <i data-lucide="chevron-down" id="healthChevron" class="w-4 h-4 transition-transform duration-200" style="transform:rotate(0deg);"></i>
+            </div>
+        </div>
+        <div id="healthContainer" class="divide-y transition-all" style="--tw-divide-color:var(--border);"></div>
+
+        <!-- 會費區塊 -->
+        <div onclick="toggleSection('fee')"
+            style="background:#e3f1fb;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:7px 14px;cursor:pointer;user-select:none;"
+            class="section-label flex items-center justify-between transition-all hover:brightness-95 active:scale-[0.995]">
+            <div class="flex items-center gap-2">
+                <span data-i18n="fees">會費</span>
+                <span id="feeBadge" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full text-white" style="background:#4a7ca8;">0 件</span>
+            </div>
+            <div class="flex items-center gap-1 text-[11px] font-bold text-sky-900">
+                <i data-lucide="chevron-down" id="feeChevron" class="w-4 h-4 transition-transform duration-200" style="transform:rotate(0deg);"></i>
+            </div>
+        </div>
+        <div id="feeContainer" class="divide-y transition-all" style="--tw-divide-color:var(--border);"></div>
+    </div>
+</div>
+
+<!-- BOTTOM BAR -->
+<div id="bottomBar" class="fixed bottom-0 left-0 right-0 z-40 bottom-bar" style="padding-bottom:env(safe-area-inset-bottom);">
+    <div class="max-w-2xl mx-auto px-3 py-3 flex items-center justify-between gap-2">
+        <div class="flex gap-3 flex-wrap">
+            <div class="flex flex-col">
+                <span style="color:var(--text-2);font-size:clamp(9px,2.5vw,11px);font-weight:800;letter-spacing:0.06em;text-transform:uppercase;" data-i18n="totalAmount">總金額</span>
+                <span id="totalPrice" style="font-size:clamp(16px,4.5vw,20px);font-weight:900;color:var(--rose);line-height:1;font-variant-numeric:tabular-nums;">RM 0</span>
+            </div>
+            <div class="flex flex-col" style="border-left:1.5px solid var(--border);padding-left:10px;">
+                <span style="color:var(--text-2);font-size:clamp(9px,2.5vw,11px);font-weight:800;letter-spacing:0.06em;text-transform:uppercase;" data-i18n="totalPV">總PV值</span>
+                <span id="totalPV" style="font-size:clamp(16px,4.5vw,20px);font-weight:900;color:var(--accent);line-height:1;font-variant-numeric:tabular-nums;">0</span>
+                <div id="promoNotice" class="promo-pulse" style="min-width:60px;min-height:14px;line-height:1.2;margin-top:1px;"></div>
+            </div>
+            <div class="flex flex-col" id="bonusWrap" style="border-left:1.5px solid var(--border);padding-left:10px;display:none !important;">
+                <span style="color:var(--text-2);font-size:clamp(9px,2.5vw,11px);font-weight:800;letter-spacing:0.06em;text-transform:uppercase;" data-i18n="bonus">業績獎金</span>
+                <span id="totalBonus" style="font-size:clamp(16px,4.5vw,20px);font-weight:900;color:var(--primary);line-height:1;font-variant-numeric:tabular-nums;">RM 0</span>
+                <span id="bonusRankLabel" style="font-size:clamp(9px,2.5vw,11px);font-weight:800;color:var(--text-3);line-height:1.2;"></span>
+            </div>
+        </div>
+        <div class="flex gap-2 items-center shrink-0">
+            <button onclick="toggleSummary(true)"
+                style="padding:10px 14px;border-radius:14px;background:#ffffff;color:#3f6f99;font-weight:900;border:1.5px solid #a7c7e7;box-shadow:0 2px 8px rgba(91,141,184,0.15);display:flex;align-items:center;gap:6px;font-size:clamp(11px,3vw,14px);"
+                class="active:scale-95 transition-all">
+                <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+            </button>
+            <button onclick="copyToClipboard()"
+                style="width:52px;height:52px;background:linear-gradient(135deg,#5b8db8,#3f6f99);color:white;border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(63,111,153,0.35);"
+                class="active:scale-95 transition-all">
+                <i data-lucide="copy" class="w-6 h-6"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- SUMMARY MODAL -->
+<div id="summaryModal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-3"
+     style="background:rgba(31,58,82,0.65);backdrop-filter:blur(6px);">
+    <div class="bg-white w-full max-w-xl shadow-2xl overflow-hidden flex flex-col" style="border-radius:28px;max-height:88vh;">
+        <div class="px-5 py-4 border-b flex justify-between items-center bg-white sticky top-0 z-10" style="border-color:var(--border);">
+            <h2 style="font-size:clamp(15px,4vw,18px);font-weight:900;color:var(--text-1);display:flex;align-items:center;gap:8px;">
+                <i data-lucide="shopping-cart" class="w-5 h-5" style="color:var(--accent);"></i> <span data-i18n="orderDetails">訂單明細</span>
+            </h2>
+            <div class="flex items-center gap-2">
+                <div id="modalOrdererChip" class="orderer-chip hidden">
+                    <i data-lucide="user" class="w-3 h-3"></i>
+                    <span id="modalOrdererName"></span>
+                </div>
+                <button onclick="toggleSummary(false)"
+                    style="width:36px;height:36px;border-radius:99px;display:flex;align-items:center;justify-content:center;color:var(--text-2);"
+                    class="hover:bg-slate-100 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="overflow-y-auto flex-1 custom-scrollbar bg-white">
+            <table class="w-full border-collapse">
+                <thead style="background:var(--surface-3);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5;">
+                    <tr>
+                        <th class="px-5 py-3 text-left label-font" style="color:var(--text-2);" data-i18n="productName">產品名稱</th>
+                        <th class="px-2 py-3 text-center label-font" style="color:var(--text-2);" data-i18n="qty">數量</th>
+                        <th class="px-5 py-3 text-right label-font" style="color:var(--text-2);" data-i18n="amountPV">金額/PV值</th>
+                    </tr>
+                </thead>
+                <tbody id="summaryContent" class="divide-y" style="--tw-divide-color:var(--border);"></tbody>
+            </table>
+
+            <div id="modalPromoSection" class="p-5 hidden" style="background:var(--rose-light);border-top:1px solid #cfe4f5;">
+                <div class="flex items-center gap-2" style="color:#2c567a;font-weight:900;font-size:clamp(11px,3vw,13px);margin-bottom:6px;">
+                    <i data-lucide="gift" class="w-4 h-4 shrink-0"></i> <span data-i18n="promoGiftTitle">2027 年終特惠達標贈品：</span>
+                </div>
+                <div id="modalPromoDesc" style="color:#3f6f99;font-size:clamp(12px,3.5vw,15px);font-weight:700;line-height:1.6;padding-left:22px;"></div>
+            </div>
+
+            <div id="modalBonusSection" class="p-5 hidden" style="border-top:1px solid var(--border);">
+                <div class="bonus-box p-4">
+                    <div class="flex items-center gap-2 mb-2" style="color:var(--primary);font-weight:900;font-size:clamp(11px,3vw,13px);">
+                        <i data-lucide="trending-up" class="w-4 h-4 shrink-0"></i> <span data-i18n="bonusCalc">業績獎金試算</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span style="font-size:clamp(11px,3vw,13px);font-weight:700;color:var(--text-2);"><span data-i18n="rankLabel">位階：</span><span id="modalRankName" style="color:var(--primary);font-weight:900;"></span></span>
+                        <span style="font-size:clamp(16px,4.5vw,20px);font-weight:900;color:var(--primary);"><span id="modalBonusAmt">RM 0</span></span>
+                    </div>
+                    <div id="modalPromotionTag" style="font-size:clamp(10px,2.8vw,12px);font-weight:900;color:#3f6f99;background:#eaf4fc;border:1px solid #c5def2;padding:6px 10px;border-radius:10px;margin-top:6px;display:none;"></div>
+                    <div style="font-size:clamp(9px,2.5vw,11px);font-weight:700;color:var(--text-2);margin-top:4px;" id="modalBonusFormula"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="px-5 py-5 sticky bottom-0 z-10" style="background:var(--surface-3);border-top:1px solid var(--border);">
+            <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+                <div class="flex flex-col items-center">
+                    <span style="color:var(--text-2);font-size:clamp(9px,2.5vw,11px);font-weight:700;" data-i18n="prodQty">產品件數</span>
+                    <span id="modalProdQty" style="font-size:clamp(16px,4.5vw,20px);font-weight:900;color:var(--text-1);">0</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <span style="color:var(--text-2);font-size:clamp(9px,2.5vw,11px);font-weight:700;" data-i18n="giftQty">贈品件數</span>
+                    <span id="modalGiftQty" style="font-size:clamp(16px,4.5vw,20px);font-weight:900;color:#4a7ca8;">0</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <span style="color:var(--text-2);font-size:clamp(9px,2.5vw,11px);font-weight:700;" data-i18n="totalPV">總PV值</span>
+                    <span id="modalPV" style="font-size:clamp(16px,4.5vw,20px);font-weight:900;color:var(--accent);">0</span>
+                </div>
+                <div class="flex flex-col items-end">
+                    <span style="color:var(--text-2);font-size:clamp(9px,2.5vw,11px);font-weight:700;" data-i18n="totalAmount">總金額</span>
+                    <span id="modalTotal" style="font-size:clamp(16px,4.5vw,20px);font-weight:900;color:var(--rose);">RM 0</span>
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <button onclick="toggleSummary(false)"
+                    style="padding:14px;background:white;border:1.5px solid var(--border);color:var(--text-2);border-radius:16px;font-weight:900;font-size:clamp(11px,3vw,13px);"
+                    class="active:scale-95 transition-all" data-i18n="backEdit">返回修改</button>
+                <button onclick="copyToClipboard(); toggleSummary(false);"
+                    style="padding:14px;background:linear-gradient(135deg,#5b8db8,#3f6f99);color:white;border-radius:16px;font-weight:900;font-size:clamp(11px,3vw,13px);box-shadow:0 4px 16px rgba(91,141,184,0.3);"
+                    class="active:scale-95 transition-all" data-i18n="copyDetails">複製明細</button>
+                <button onclick="captureAndShare()"
+                    style="padding:14px;background:linear-gradient(135deg,#3f6f99,#5b8db8);color:white;border-radius:16px;font-weight:900;font-size:clamp(11px,3vw,13px);box-shadow:0 4px 16px rgba(91,141,184,0.35);display:flex;align-items:center;justify-content:center;gap:5px;"
+                    class="active:scale-95 transition-all">
+                    <i data-lucide="image-down" class="w-4 h-4 shrink-0"></i> <span data-i18n="screenshot">截圖</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SCREENSHOT LOADING OVERLAY -->
+<div id="screenshotOverlay">
+    <div class="spinner"></div>
+    <p data-i18n="generatingShot">產生截圖中…</p>
+</div>
+
+<!-- HIDDEN SNAPSHOT TARGET (rendered offscreen) -->
+<div id="snapshotTarget" style="
+    position:fixed;
+    left:-9999px;
+    top:0;
+    width:600px;
+    background:white;
+    font-family:'Noto Sans TC',sans-serif;
+    font-size:14px;
+    color:#1f3a52;
+    padding:0;
+    z-index:-1;
+    display:none;
+"></div>
+
+<!-- IMAGE PREVIEW MODAL -->
+<div id="imagePreviewModal">
+    <div class="preview-header">
+        <span style="color:white;font-weight:900;font-size:16px;display:flex;align-items:center;gap:8px;">
+            <i data-lucide="image" class="w-5 h-5" style="color:#7fa8cc;"></i> <span data-i18n="orderShot">訂單截圖</span>
+        </span>
+        <button onclick="closeImagePreview()"
+            style="width:36px;height:36px;border-radius:99px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;color:white;border:none;cursor:pointer;">
+            <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+    </div>
+    <div class="hint-box">
+        <i data-lucide="hand" class="w-5 h-5 shrink-0" style="color:#34d399;"></i>
+        <div>
+            <div style="color:#6ee7b7;font-weight:900;font-size:14px;" data-i18n="shotHint">長按圖片 → 儲存到手機（須用瀏覽器開啟）</div>
+        </div>
+    </div>
+    <img id="previewImg" src="" alt="訂單截圖" data-i18n-alt="orderShot" style="-webkit-touch-callout:default;touch-action:auto;" oncontextmenu="return true;">
+</div>
+
+<script>
+let quantities = {};
+
+// ==========================
+// 嘉心版：中文 / English 雙語
+// ==========================
+const LANG_STORAGE_KEY = 'jiaxin_lang';
+const I18N = {
+    zh: {
+        h1a: '天麗',
+        h1b: '計算機',
+        resetTitle: '重置清單',
+        bulletinTitle: '點擊查看公佈欄詳情',
+        bulletin: '公佈欄',
+        modeLabel: '活動版本：',
+        modeRegular: '☀️ 平日版',
+        modeAnniversary: '🎉 年終特惠版',
+        ordererLabel: '訂購人：',
+        namePh: '姓名',
+        rankLabel: '位階：',
+        promoHeader: '【年終特惠最終回・國際限定】2027/1/7(四) ～ 2027/1/15(五)',
+        giftPlanTitle: '🎁【消費回饋 / 贈品方案】',
+        gift32Label: '單筆達 3.2萬 PV：',
+        gift32: '贈 1 + 9 + C粉',
+        gift32Value: '(價值 RM 1,235)',
+        gift50Label: '單筆達 5.0萬 PV：',
+        gift50: '贈 1 + 6A + 9 + C粉',
+        gift50Value: '(價值 RM 1,860)',
+        promoHours: '吉隆坡櫃台：2027/1/7 12:30 ~ 2027/1/15 19:00 ｜ 國際天麗購：2027/1/7 00:00 ~ 2027/1/15 23:59',
+        promoNote: '※ 活動限單筆消費計算，不可併單或累計',
+        regularHeader: '依〈位階〉享有「業績獎金」回饋％',
+        rankSpecialist: '專員：',
+        rankSupervisor: '主任：',
+        rankManager: '經理：',
+        rankGem: '寶石：',
+        rankDiamond: '鑽石：',
+        rankGoldDiamond: '金鑽：',
+        rankConsultant: '顧問：',
+        rankNewFriend: '新朋友：',
+        newFriendUpgrade: '超過2.8萬PV → 專員',
+        healthPromo: '新品保健食品：買 6 送 2 (限同品項)｜天植萃精華飲、速活氧(預購)、青春元素-C初妍口含錠',
+        searchPh: '搜尋產品名稱、編號...',
+        productName: '產品名稱',
+        qty: '數量',
+        subtotal: '小計',
+        skincare: '保養品',
+        health: '保健品',
+        fees: '會費',
+        totalAmount: '總金額',
+        totalPV: '總PV值',
+        bonus: '業績獎金',
+        orderDetails: '訂單明細',
+        amountPV: '金額/PV值',
+        amountPV2: '金額／PV',
+        promoGiftTitle: '2027 年終特惠達標贈品：',
+        promoGiftTitleSnap: '🎁 2027 年終特惠活動達標贈品',
+        bonusCalc: '業績獎金試算',
+        bonusCalcSnap: '📊 業績獎金試算',
+        prodQty: '產品件數',
+        giftQty: '贈品件數',
+        backEdit: '返回修改',
+        copyDetails: '複製明細',
+        screenshot: '截圖',
+        generatingShot: '產生截圖中…',
+        orderShot: '訂單截圖',
+        shotHint: '長按圖片 → 儲存到手機（須用瀏覽器開啟）',
+        quoteTitle: '點擊暫停／繼續滾動',
+        quotes: '天麗語錄',
+        feedback: '意見回饋',
+        commenterPh: '留言人',
+        feedbackPh: '任何鼓勵或改善意見，都歡迎留言！',
+        clear: '清除',
+        submit: '送出',
+        comments: '留言區',
+        reloadComments: '重新載入留言',
+        refresh: '重新整理',
+        legal: '法律條款及隱私政策',
+        viewDetails: '檢視詳情',
+        legal1Title: '一、授權與費用聲明',
+        legal1: '本計算工具（以下簡稱「本軟體」）係由開發者目前免費授權予天麗生技相關合作伙伴使用。本軟體暫不收取任何形式之訂閱或授權費用，使用者不得將本軟體用於任何非法營利行為。',
+        legal2Title: '二、數據收集與自動化紀錄',
+        legal2: '為優化使用者體驗及統計數據流量，當開啟「訂單明細」時，本系統將自動進行去識別化處理，同步紀錄包括但不限於：裝置指紋編號、瀏覽器環境、訂單項目及計算結果。',
+        legal3Title: '三、開發者權利與免責條款',
+        legal3a: '1. 開發者保留對於彙整數據之研究、分析、刊登及商業推廣之最終權利。',
+        legal3b: '2. 本軟體之計算結果係依據官方特惠方案設定，僅供模擬參考。實際結帳金額及贈品內容應以官方後台系統之最終判定為準，開發者不負擔因計算誤差產生之法律責任。',
+        legalAgree: '※ 凡開始使用本軟體或執行相關功能按鈕，即視為您已充分閱讀、理解並同意接受本聲明之所有內容。',
+        editComment: '編輯留言',
+        editCommentPh: '請輸入修改後的留言內容...',
+        cancel: '取消',
+        saveChanges: '儲存修改',
+        deleteCommentQ: '確定要刪除這則留言嗎？',
+        deleteCommentNote: '刪除後此留言將從前台留言區移除。',
+        confirmDelete: '確定刪除',
+        editReply: '編輯我的回覆',
+        editReplyPh: '請輸入修改後的回覆內容...',
+        saveReply: '儲存回覆',
+        deleteReplyQ: '確定要刪除這則回覆嗎？',
+        deleteReplyNote: '刪除後此回覆將從留言串中移除。',
+        latestBulletin: '最新公佈欄',
+        bulletinSub: '官方最新公告與消息',
+        close: '關閉',
+        // JS
+        titleRegular: '嘉心｜脸蛋守护心 天麗計算機（平日版）',
+        titleAnniversary: '嘉心｜脸蛋守护心 天麗計算機（年終特惠版）',
+        switchedRegular: '已切換模式為：☀️ 平日版',
+        switchedAnniversary: '已切換模式為：🎉 年終特惠版',
+        rankPromoted: '新朋友 ➔ 晉升專員 (25%)',
+        rankPromotedShort: '新朋友 ➔ 晉升專員 🎉',
+        promotedNotice: '🎉 本單超過 2.8萬 PV，恭喜晉升「專員」資格！',
+        formulaPrefix: '計算式：',
+        listReset: '清單已重置',
+        itemsUnit: '{n} 件',
+        reached: '🎁 已達標：',
+        emptyList: '目前的清單為空',
+        giftBuy6: '贈：{name} (買6送2)',
+        cannotCopy: '清單為空，無法複製',
+        copied: '✅ 已複製到剪貼簿！',
+        copyFailed: '複製失敗，請手動複製',
+        cannotShot: '清單為空，無法截圖',
+        shotFailed: '截圖失敗：',
+        shotFileOrderer: '天麗訂單_{name}.png',
+        shotFile: '天麗訂單明細.png',
+        shotShareTitle: '天麗訂單明細',
+        versionAnniversary: '2027 年終特惠最終回',
+        versionRegular: '平日版',
+        currencyVersion: '國際版 (馬幣RM）',
+        txtHeader: '◆訂單明細（{v} - {c}）',
+        txtOrderer: '  訂購人：',
+        txtCurrency: '  幣別：',
+        txtDate: '  日期：',
+        txtQty: '  數量：x {q} ＝ {m}',
+        txtPV: '  PV：',
+        txtBuy6Title: '🎁 新品買6送2贈品：',
+        txtPromoTitle: '🎁 2027 年終特惠活動達標贈品：',
+        txtProdQty: '  產品件數：',
+        txtGiftQty: '  贈品件數：',
+        txtTotalPV: '  總 PV 值：',
+        txtTotalAmount: '  總 金 額：',
+        txtRank: '  位階：',
+        txtPromotion: '  晉升：',
+        txtBonus: '  業績獎金：',
+        credit: '※天麗計算機 by 嘉心｜脸蛋守护心',
+        bulletinCount: '共 {n} 則最新公告訊息',
+        noBulletinYet: '目前暫無公告',
+        noBulletin: '目前尚無公佈欄訊息',
+        admin: '管理員',
+        commentsUnit: '{n} 則',
+        commentsUpdated: '✅ 留言區已更新至最新狀態',
+        noComments: '目前尚無留言紀錄',
+        noCommentsHint: '歡迎在上方留下您的寶貴意見或鼓勵！',
+        anonymous: '（匿名）',
+        myComment: '我的留言',
+        edit: '編輯',
+        delete: '刪除',
+        repliedBy: '★ {user} 回覆',
+        myReply: '我的回覆',
+        editReplyTitle: '編輯回覆',
+        deleteReplyTitle: '刪除回覆',
+        addReply: '➕ 新增回覆',
+        replyComment: '回覆留言',
+        replierPh: '回覆人',
+        replyPh: '請輸入回覆內容...',
+        sendReply: '送出回覆',
+        commentEmpty: '留言內容不能為空！',
+        commentEdited: '✅ 留言已修改！',
+        commentDeleted: '🗑️ 留言已刪除',
+        replyEmpty: '回覆內容不能為空！',
+        replyEdited: '✅ 回覆已修改！',
+        replyDeleted: '🗑️ 回覆已刪除',
+        replyRequired: '請輸入回覆內容！',
+        replySent: '✅ 回覆已送出！',
+        feedbackRequired: '請輸入您的寶貴意見或鼓勵！',
+        feedbackSent: '✅ 留言已送出！感謝您的寶貴意見',
+        snapOrderer: '👤 訂購人：',
+    },
+    en: {
+        h1a: 'Tenlead',
+        h1b: 'Calculator',
+        resetTitle: 'Reset list',
+        bulletinTitle: 'Tap to view bulletin details',
+        bulletin: 'Bulletin',
+        modeLabel: 'Version:',
+        modeRegular: '☀️ Regular',
+        modeAnniversary: '🎉 Year-End Special',
+        ordererLabel: 'Ordered by:',
+        namePh: 'Name',
+        rankLabel: 'Rank:',
+        promoHeader: '[Year-End Special – Final Round · International Exclusive] 2027/1/7 (Thu) – 2027/1/15 (Fri)',
+        giftPlanTitle: '🎁 [Spending Rewards / Gift Plans]',
+        gift32Label: 'Single order reaching 32,000 PV: ',
+        gift32: 'Free No. 1 + No. 9 + C Powder',
+        gift32Value: '(worth RM 1,235)',
+        gift50Label: 'Single order reaching 50,000 PV: ',
+        gift50: 'Free No. 1 + No. 6A + No. 9 + C Powder',
+        gift50Value: '(worth RM 1,860)',
+        promoHours: 'Kuala Lumpur Counter: 2027/1/7 12:30 ~ 2027/1/15 19:00 ｜ International Tenlead Online Store: 2027/1/7 00:00 ~ 2027/1/15 23:59',
+        promoNote: '※ The promotion is calculated per single order; orders cannot be combined or accumulated',
+        regularHeader: 'Performance bonus % by rank',
+        rankSpecialist: 'Specialist: ',
+        rankSupervisor: 'Supervisor: ',
+        rankManager: 'Manager: ',
+        rankGem: 'Gem: ',
+        rankDiamond: 'Diamond: ',
+        rankGoldDiamond: 'Gold Diamond: ',
+        rankConsultant: 'Consultant: ',
+        rankNewFriend: 'New Friend: ',
+        newFriendUpgrade: 'Over 28,000 PV → Specialist',
+        healthPromo: 'New health supplements: Buy 6 Get 2 Free (same item)｜Veridia Complete Botanical Blend Drink (天植萃精華飲), Orygenics Oxyviva Extract Drink (速活氧) (pre-order), Youth Element C (青春元素-C初妍口含錠)',
+        searchPh: 'Search product name or code...',
+        productName: 'Product',
+        qty: 'Qty',
+        subtotal: 'Subtotal',
+        skincare: 'Skincare',
+        health: 'Health Supplements',
+        fees: 'Fees',
+        totalAmount: 'Total Amount',
+        totalPV: 'Total PV',
+        bonus: 'Bonus',
+        orderDetails: 'Order Details',
+        amountPV: 'Amount/PV',
+        amountPV2: 'Amount / PV',
+        promoGiftTitle: '2027 Year-End Special Gift (Qualified):',
+        promoGiftTitleSnap: '🎁 2027 Year-End Special Gift (Qualified)',
+        bonusCalc: 'Performance Bonus Estimate',
+        bonusCalcSnap: '📊 Performance Bonus Estimate',
+        prodQty: 'Products',
+        giftQty: 'Gifts',
+        backEdit: 'Back',
+        copyDetails: 'Copy Details',
+        screenshot: 'Screenshot',
+        generatingShot: 'Creating screenshot…',
+        orderShot: 'Order Screenshot',
+        shotHint: 'Long-press the image → Save to phone (open in a browser)',
+        quoteTitle: 'Tap to pause / resume scrolling',
+        quotes: 'Tenlead Quotes',
+        feedback: 'Feedback',
+        commenterPh: 'Your name',
+        feedbackPh: 'Any encouragement or suggestions are welcome!',
+        clear: 'Clear',
+        submit: 'Submit',
+        comments: 'Comments',
+        reloadComments: 'Reload comments',
+        refresh: 'Refresh',
+        legal: 'Terms & Privacy Policy',
+        viewDetails: 'View details',
+        legal1Title: '1. License and Fees',
+        legal1: 'This calculation tool (the "Software") is currently licensed free of charge by the developer to partners of Tenlead Biotech. The Software does not currently charge any subscription or licensing fees, and users may not use the Software for any illegal profit-making activities.',
+        legal2Title: '2. Data Collection and Automatic Logging',
+        legal2: 'To improve the user experience and track usage, when "Order Details" is opened, the system automatically records de-identified information, including but not limited to: device fingerprint ID, browser environment, order items and calculation results.',
+        legal3Title: '3. Developer Rights and Disclaimer',
+        legal3a: '1. The developer reserves the final right to research, analyse, publish and commercially promote aggregated data.',
+        legal3b: '2. The calculation results of the Software are based on the official promotional offers and are for simulation and reference only. The actual checkout amount and gifts are subject to the final determination of the official back-end system, and the developer accepts no legal liability for any calculation errors.',
+        legalAgree: '※ By starting to use the Software or using its function buttons, you are deemed to have fully read, understood and agreed to all the contents of this statement.',
+        editComment: 'Edit Comment',
+        editCommentPh: 'Enter the updated comment...',
+        cancel: 'Cancel',
+        saveChanges: 'Save Changes',
+        deleteCommentQ: 'Delete this comment?',
+        deleteCommentNote: 'Once deleted, this comment will be removed from the comments section.',
+        confirmDelete: 'Delete',
+        editReply: 'Edit My Reply',
+        editReplyPh: 'Enter the updated reply...',
+        saveReply: 'Save Reply',
+        deleteReplyQ: 'Delete this reply?',
+        deleteReplyNote: 'Once deleted, this reply will be removed from the thread.',
+        latestBulletin: 'Latest Bulletin',
+        bulletinSub: 'Latest official announcements and news',
+        close: 'Close',
+        // JS
+        titleRegular: '嘉心｜脸蛋守护心 Tenlead Calculator (Regular)',
+        titleAnniversary: '嘉心｜脸蛋守护心 Tenlead Calculator (Year-End Special)',
+        switchedRegular: 'Switched to: ☀️ Regular',
+        switchedAnniversary: 'Switched to: 🎉 Year-End Special',
+        rankPromoted: 'New Friend ➔ Promoted to Specialist (25%)',
+        rankPromotedShort: 'New Friend ➔ Specialist 🎉',
+        promotedNotice: '🎉 This order exceeds 28,000 PV — congratulations on qualifying as a Specialist!',
+        formulaPrefix: 'Formula: ',
+        listReset: 'List reset',
+        itemsUnit: '{n} items',
+        reached: '🎁 Qualified: ',
+        emptyList: 'Your list is empty',
+        giftBuy6: 'Free: {name} (Buy 6 Get 2)',
+        cannotCopy: 'Your list is empty — nothing to copy',
+        copied: '✅ Copied to clipboard!',
+        copyFailed: 'Copy failed — please copy manually',
+        cannotShot: 'Your list is empty — nothing to screenshot',
+        shotFailed: 'Screenshot failed: ',
+        shotFileOrderer: 'Tenlead_Order_{name}.png',
+        shotFile: 'Tenlead_Order_Details.png',
+        shotShareTitle: 'Tenlead Order Details',
+        versionAnniversary: '2027 Year-End Special – Final Round',
+        versionRegular: 'Regular',
+        currencyVersion: 'International · MYR',
+        txtHeader: '◆Order Details ({v} - {c})',
+        txtOrderer: '  Ordered by: ',
+        txtCurrency: '  Currency: ',
+        txtDate: '  Date: ',
+        txtQty: '  Qty: x {q} = {m}',
+        txtPV: '  PV: ',
+        txtBuy6Title: '🎁 New Product Buy 6 Get 2 Free Gifts:',
+        txtPromoTitle: '🎁 2027 Year-End Special Gift (Qualified):',
+        txtProdQty: '  Product Qty: ',
+        txtGiftQty: '  Gift Qty: ',
+        txtTotalPV: '  Total PV: ',
+        txtTotalAmount: '  Total Amount: ',
+        txtRank: '  Rank: ',
+        txtPromotion: '  Promotion: ',
+        txtBonus: '  Performance Bonus: ',
+        credit: '※Tenlead Calculator by 嘉心｜脸蛋守护心',
+        bulletinCount: '{n} latest announcement(s)',
+        noBulletinYet: 'No announcements yet',
+        noBulletin: 'No bulletin messages yet',
+        admin: 'Admin',
+        commentsUnit: '{n}',
+        commentsUpdated: '✅ Comments updated',
+        noComments: 'No comments yet',
+        noCommentsHint: 'Feel free to leave your feedback or encouragement above!',
+        anonymous: '(Anonymous)',
+        myComment: 'My comment',
+        edit: 'Edit',
+        delete: 'Delete',
+        repliedBy: '★ {user} replied',
+        myReply: 'My reply',
+        editReplyTitle: 'Edit reply',
+        deleteReplyTitle: 'Delete reply',
+        addReply: '➕ Add reply',
+        replyComment: 'Reply',
+        replierPh: 'Your name',
+        replyPh: 'Write a reply...',
+        sendReply: 'Send Reply',
+        replySent: '✅ Reply sent!',
+    commentEmpty: 'Comment cannot be empty!',
+        commentEdited: '✅ Comment updated!',
+        commentDeleted: '🗑️ Comment deleted',
+        replyEmpty: 'Reply cannot be empty!',
+        replyEdited: '✅ Reply updated!',
+        replyDeleted: '🗑️ Reply deleted',
+        replyRequired: 'Please enter a reply!',
+        feedbackRequired: 'Please enter your feedback or encouragement!',
+        feedbackSent: '✅ Comment sent! Thank you for your feedback',
+        snapOrderer: '👤 Ordered by: ',
+    }
+};
+
+const RANK_EN = {
+    '新朋友': 'New Friend',
+    '專員': 'Specialist',
+    '主任': 'Supervisor',
+    '經理': 'Manager',
+    '寶石': 'Gem',
+    '鑽石': 'Diamond',
+    '金鑽': 'Gold Diamond',
+    '顧問': 'Consultant',
+};
+const ALIAS_EN = { '新品': 'New', '預購': 'Pre-order' };
+const QUOTE_EN = {
+    '多一人 美麗、少一人 憂鬱。': 'One more person, one more beauty; one less, one more gloom.',
+    '認真使用、熱情分享。': 'Use it with care, share it with passion.',
+    '我要 健康 + 美麗 + 財富 = 三財一生。': 'I want Health + Beauty + Wealth = the three riches of life.',
+    '用天麗～ 你最美！': 'With Tenlead, you are the most beautiful!',
+    '斜桿事業、人生的第二春。': 'A side business — a second spring in life.',
+    '保養、首重清潔。': 'Skincare starts with cleansing.',
+    '早用、早美麗。': 'Start early, glow early.',
+    '配合度、就是滿意度。': 'Cooperation is satisfaction.',
+    '我們在一起，就是了不起！': 'Together, we are amazing!',
+    '要 定期調單 喔。': 'Remember to reorder regularly!',
+    '一分鐘 防曬、勝過 24小時美白。': 'One minute of sun protection beats 24 hours of whitening.',
+    '用天麗、擦出金店面。': 'Use Tenlead and build yourself a golden shopfront.',
+    '好人一生平安。': 'Good people are blessed with lifelong peace.',
+};
+const BULLETIN_EN = {
+    '★ 【年終特惠】(最終回)  已經開跑：2027/1/7 → 2027/1/15 ~~~ 把握機會：賺便宜、享優惠！':
+    '★ [Year-End Special] (Final Round) has started: 2027/1/7 → 2027/1/15 ~~~ Seize the chance: save more, enjoy the offers!',
+};
+
+let currentLang = 'zh';
+
+function t(key, vars) {
+    const dict = I18N[currentLang] || I18N.zh;
+    let s = (dict[key] !== undefined) ? dict[key] : I18N.zh[key];
+    if (s === undefined) return key;
+    if (vars) {
+        for (const k in vars) s = s.split('{' + k + '}').join(String(vars[k]));
+    }
+    return s;
+}
+
+function detectInitialLang() {
+    let fromUrl = null;
+    try {
+        const q = new URLSearchParams(window.location.search).get('lang');
+        if (q) {
+            const v = q.trim().toLowerCase();
+            if (v === 'en' || v === 'english') fromUrl = 'en';
+            else if (v === 'zh' || v === 'zh-tw' || v === 'zh-cn' || v === 'cn') fromUrl = 'zh';
+        }
+    } catch (_) {}
+    if (fromUrl) {
+        try { localStorage.setItem(LANG_STORAGE_KEY, fromUrl); } catch (_) {}
+        return fromUrl;
+    }
+    try {
+        const saved = localStorage.getItem(LANG_STORAGE_KEY);
+        if (saved === 'en' || saved === 'zh') return saved;
+    } catch (_) {}
+    return 'zh';
+}
+
+// 產品名稱：英文模式顯示「英文名 (中文名)」
+function pName(item) {
+    if (!item) return '';
+    if (currentLang === 'en' && item.nameEn) return `${item.nameEn} (${item.name})`;
+    return item.name;
+}
+function pAlias(item) {
+    const a = item && item.alias ? item.alias : '';
+    if (!a) return '';
+    if (currentLang === 'en' && ALIAS_EN[a]) return ALIAS_EN[a];
+    return a;
+}
+function rankName(zhLabel) {
+    if (currentLang === 'en' && RANK_EN[zhLabel]) return RANK_EN[zhLabel];
+    return zhLabel;
+}
+function promoDesc(promo) {
+    if (!promo) return '';
+    if (currentLang === 'en' && promo.descEn) return promo.descEn;
+    return promo.desc;
+}
+function localizeQuote(q) {
+    if (currentLang === 'en' && QUOTE_EN[q]) return QUOTE_EN[q];
+    return q;
+}
+function localizeBulletinText(s) {
+    if (currentLang === 'en' && BULLETIN_EN[s]) return BULLETIN_EN[s];
+    return s;
+}
+
+function applyStaticI18n() {
+    document.documentElement.lang = currentLang === 'en' ? 'en' : 'zh-TW';
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.getAttribute('data-i18n'));
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        el.innerHTML = t(el.getAttribute('data-i18n-html'));
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder')));
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        el.setAttribute('title', t(el.getAttribute('data-i18n-title')));
+    });
+    document.querySelectorAll('[data-i18n-alt]').forEach(el => {
+        el.setAttribute('alt', t(el.getAttribute('data-i18n-alt')));
+    });
+    // 位階選單
+    document.querySelectorAll('#rankSelect option').forEach(opt => {
+        const zh = opt.getAttribute('data-rank-zh');
+        if (!zh) return;
+        const pct = opt.getAttribute('data-rank-pct');
+        opt.textContent = rankName(zh) + (pct ? ` (${pct})` : '');
+    });
+    // 語言切換按鈕狀態
+    const bz = document.getElementById('btnLangZh');
+    const be = document.getElementById('btnLangEn');
+    if (bz) { bz.classList.toggle('active', currentLang === 'zh'); bz.setAttribute('aria-pressed', currentLang === 'zh'); }
+    if (be) { be.classList.toggle('active', currentLang === 'en'); be.setAttribute('aria-pressed', currentLang === 'en'); }
+    updatePageTitle();
+}
+
+function updatePageTitle() {
+    const title = t(currentAppMode === 'regular' ? 'titleRegular' : 'titleAnniversary');
+    document.title = title;
+    const pageTitle = document.getElementById('pageTitle');
+    if (pageTitle) pageTitle.innerText = title;
+}
+
+function refreshDynamicLanguage() {
+    if (typeof renderTable === 'function') renderTable();
+    // 公佈欄跑馬燈
+    const tickerEl = document.getElementById('bulletinTickerText');
+    const blist = window.allBulletinMessages || [];
+    if (tickerEl && blist.length > 0) {
+        tickerEl.innerHTML = getBulletinDisplayText(blist[currentBulletinIdx] || blist[0]);
+    }
+    const bmodal = document.getElementById('bulletinModal');
+    if (bmodal && !bmodal.classList.contains('hidden')) renderBulletinModalList();
+    // 語錄
+    const qEl = document.getElementById('quoteMarqueeText');
+    if (qEl && qEl.innerHTML && qEl.innerHTML.trim() !== '' && window.currentQuoteRaw) {
+        qEl.innerHTML = localizeQuote(window.currentQuoteRaw);
+    }
+    if (typeof renderFeedbackMessages === 'function') renderFeedbackMessages();
+    const smodal = document.getElementById('summaryModal');
+    if (smodal && !smodal.classList.contains('hidden')) toggleSummary(true);
+}
+
+window.setLanguage = function(lang, opts) {
+    lang = (lang === 'en') ? 'en' : 'zh';
+    currentLang = lang;
+    try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (_) {}
+    if (!opts || opts.updateUrl !== false) {
+        try {
+            const url = new URL(window.location.href);
+            if (lang === 'en') url.searchParams.set('lang', 'en');
+            else url.searchParams.delete('lang');
+            window.history.replaceState(null, '', url.toString());
+        } catch (_) {}
+    }
+    applyStaticI18n();
+    refreshDynamicLanguage();
+    if (window.lucide) window.lucide.createIcons();
+};
+
+currentLang = detectInitialLang();
+
+// ===== 嘉心版：不連線到原作者的 Google Sheet；公佈欄與語錄使用 2026/12/08 的靜態內容 =====
+const EMBEDDED_QUOTES = ["多一人 美麗、少一人 憂鬱。", "認真使用、熱情分享。", "我要 健康 + 美麗 + 財富 = 三財一生。", "用天麗～ 你最美！", "斜桿事業、人生的第二春。", "保養、首重清潔。", "早用、早美麗。", "配合度、就是滿意度。", "我們在一起，就是了不起！", "要 定期調單 喔。", "一分鐘 防曬、勝過 24小時美白。", "用天麗、擦出金店面。", "好人一生平安。"];
+const EMBEDDED_BULLETIN = [
+    { title: '', content: '★ 【年終特惠】(最終回)  已經開跑：2027/1/7 → 2027/1/15 ~~~ 把握機會：賺便宜、享優惠！', user: '管理員', time: '' }
+];
+(function () {
+    const realFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+        const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+        if (method === 'POST') {
+            return Promise.reject(new Error('已停用原作者 Google Sheet 連線'));
+        }
+        return realFetch(input, init);
+    };
+})();
+// 公佈欄的「天麗計算機是為天麗團隊打造…」那一則屬於原作者／團隊的自我介紹，嘉心版不放。
+
+let lastUploadContent = ""; // 用來比對是否重複上傳
+let currentOrderTime = "";
+let currentCurrency = 'MYR'; // 嘉心版：只用馬幣 (MYR)
+
+const PRODUCT_PRICES = {
+    MYR: {
+        'J017': 315, 'J001': 315, 'J002': 315, 'J003': 625, 'J004': 655, 'J005': 655,
+        'J006': 625, 'J006-1': 625, 'J008': 625, 'J009': 380, 'J010': 540, 'J019': 380,
+        'J011': 380, 'J012': 540, 'J012-1': 4530, 'J014': 315, 'J015': 315,
+        'J022': 500, 'J023': 500, 'J025': 500, 'J026': 500,
+        'J027': 540, 'J028': 540, 'J029': 315,
+        'FEE_JOIN': 160, 'FEE_RENEW': 80
+    }
+};
+
+function getPrice(item) {
+    if (PRODUCT_PRICES[currentCurrency] && PRODUCT_PRICES[currentCurrency][item.id] !== undefined) {
+        return PRODUCT_PRICES[currentCurrency][item.id];
+    }
+    return item.price;
+}
+
+function formatMoney(amount) {
+    if (currentCurrency === 'MYR') {
+        return `RM ${amount.toLocaleString()}`;
+    }
+    return `$${amount.toLocaleString()}`;
+}
+
+let currentAppMode = 'anniversary'; // 預設為「年終特惠版」
+
+window.setCurrency = function() {
+    // 嘉心版：固定馬幣，不再提供幣別切換
+    currentCurrency = 'MYR';
+};
+
+window.setAppMode = function(mode) {
+    if (currentAppMode === mode) return;
+    currentAppMode = mode;
+    
+    const btnAnniversary = document.getElementById('btnModeAnniversary');
+    const btnRegular = document.getElementById('btnModeRegular');
+    const annivArea = document.getElementById('anniversaryPromoArea');
+    const regularArea = document.getElementById('regularPromoArea');
+    const healthNote = document.getElementById('healthPromoNote');
+    const pageTitle = document.getElementById('pageTitle');
+
+    if (mode === 'regular') {
+        if (btnRegular) btnRegular.classList.add('active');
+        if (btnAnniversary) btnAnniversary.classList.remove('active');
+        if (annivArea) annivArea.style.display = 'none';
+        if (regularArea) regularArea.style.display = 'block';
+        if (healthNote) healthNote.style.display = 'none';
+        updatePageTitle();
+        showMessage(t('switchedRegular'));
+    } else {
+        if (btnAnniversary) btnAnniversary.classList.add('active');
+        if (btnRegular) btnRegular.classList.remove('active');
+        if (annivArea) annivArea.style.display = 'block';
+        if (regularArea) regularArea.style.display = 'none';
+        if (healthNote) healthNote.style.display = 'block';
+        updatePageTitle();
+        showMessage(t('switchedAnniversary'));
+    }
+
+    if (window.lucide) window.lucide.createIcons();
+    updateTotals();
+};
+
+const RANK_OPTIONS = [
+    { label: '新朋友',  value: 0 },
+    { label: '專員',    value: 0.25 },
+    { label: '主任',    value: 0.30 },
+    { label: '經理',    value: 0.35 },
+    { label: '寶石',    value: 0.37 },
+    { label: '鑽石',    value: 0.38 },
+    { label: '金鑽',    value: 0.39 },
+    { label: '顧問',    value: 0.40 },
+];
+
+const PRODUCT_DATA = [
+    { id: 'J017', alias: 'A1', nameEn: 'Botanic Cleansing Oil', name: '深層潔膚油',       price: 315,  pv: 1700 },
+    { id: 'J001', alias: '1',  nameEn: 'Effective Cleaning Tonic', name: '雙效潔顏露',       price: 315,  pv: 1700 },
+    { id: 'J002', alias: '2',  nameEn: 'Refreshing Balance Toner', name: '平衡柔膚露',       price: 315,  pv: 1700 },
+    { id: 'J003', alias: '3',  nameEn: 'Eye Firming Cream', name: '全效緊緻眼霜',     price: 625,  pv: 3500 },
+    { id: 'J004', alias: '4',  nameEn: 'Active Whitening Cream', name: '煥白晶華霜',       price: 655,  pv: 3600 },
+    { id: 'J005', alias: '5',  nameEn: 'Balance Control Cream', name: '均衡調理霜',       price: 655,  pv: 3600 },
+    { id: 'J006', alias: '6A', nameEn: 'Whitening Foundation Cream', name: '亮白防護霜',       price: 625,  pv: 3500 },
+    { id: 'J006-1',alias:'6B', nameEn: 'Whitening Foundation Powder Cream', name: '潤白防護霜',       price: 625,  pv: 3500 },
+    { id: 'J008', alias: '8',  nameEn: 'Revitalizing Cream', name: '賦活菁華霜',       price: 625,  pv: 3500 },
+    { id: 'J009', alias: '9',  nameEn: 'Repairing Moisture Cream', name: '保濕修護霜',       price: 380,  pv: 1800 },
+    { id: 'J010', alias: '10', nameEn: 'Instant Brightening Essence', name: '瞬效亮麗精純液',   price: 540,  pv: 3000 },
+    { id: 'J019', alias: '12', nameEn: 'Bright Refreshening Tonic', name: '煥采青春露',       price: 380,  pv: 1800 },
+    { id: 'J011', alias: '',   nameEn: 'BIO Essence Mask', name: 'Bio雪肌面膜',      price: 380,  pv: 1800 },
+    { id: 'J012', alias: '',   nameEn: 'Whitening Powder Essence', name: '嫩白C粉',          price: 540,  pv: 3000 },
+    { id: 'J012-1',alias: '',  nameEn: 'Whitening Powder Essence – Large', name: '嫩白C粉 (大)',     price: 4530, pv: 26000 },
+    { id: 'J014', alias: '',   nameEn: 'Joli-F Plus', name: 'joli青春元素-F',   price: 315,  pv: 1700, isHealth: true, showLeaf: true },
+    { id: 'J015', alias: '',   nameEn: 'Joli-L Element-L Plus', name: 'joli亮采元素-L',   price: 315,  pv: 1700, isHealth: true, showLeaf: true },
+    { id: 'J022', alias: '',   nameEn: 'Lidre High-Class Extra Virgin Olive Oil', name: '麗瑞頂級橄欖油',   price: 500,  pv: 2400, isHealth: true, showLeaf: true },
+    { id: 'J023', alias: '',   nameEn: 'Tenlead Red Ginseng Extract Drink', name: '天麗紅蔘精華飲',   price: 500,  pv: 2400, isHealth: true, showLeaf: true },
+    { id: 'J025', alias: '',   nameEn: 'Tenlead Biotech Deluxe Plus', name: '麗穩康',           price: 500,  pv: 2200, isHealth: true, showLeaf: true },
+    { id: 'J026', alias: '',     nameEn: 'Tenlead Biotech Royal Plus', name: '麗穩膳',             price: 500,  pv: 2200, isHealth: true, showLeaf: true },
+    { id: 'J027', alias: '新品', nameEn: 'Veridia Complete Botanical Blend Drink', name: '天植萃精華飲',       price: 540,  pv: 2600, isHealth: true, showLeaf: true, buy6Get2: true },
+    { id: 'J028', alias: '預購', nameEn: 'Orygenics Oxyviva Extract Drink', name: '速活氧',             price: 540,  pv: 2600, isHealth: true, showLeaf: true, buy6Get2: true },
+    { id: 'J029', alias: '新品', nameEn: 'Youth Element C', name: '青春元素-C初妍口含錠', price: 315, pv: 1700, isHealth: true, showLeaf: true, buy6Get2: true }
+];
+
+const FEES = [
+    { id: 'FEE_JOIN',  alias: '', nameEn: 'Membership Fee', name: '入會費', price: 160, pv: 0, isFee: true },
+    { id: 'FEE_RENEW', alias: '', nameEn: 'Renewal Fee', name: '續約費', price: 80,  pv: 0, isFee: true }
+];
+
+const PROMOS = [
+    { threshold:  50000, desc: "1號 (雙效潔顏露) + 6A號 (亮白防護霜) + 9號 (保濕修護霜) + 嫩白C粉 (價值 RM 1,860)", descEn: "No. 1 Effective Cleaning Tonic (雙效潔顏露) + No. 6A Whitening Foundation Cream (亮白防護霜) + No. 9 Repairing Moisture Cream (保濕修護霜) + Whitening Powder Essence (嫩白C粉) (worth RM 1,860)", value: 11865 },
+    { threshold:  32000, desc: "1號 (雙效潔顏露) + 9號 (保濕修護霜) + 嫩白C粉 (價值 RM 1,235)", descEn: "No. 1 Effective Cleaning Tonic (雙效潔顏露) + No. 9 Repairing Moisture Cream (保濕修護霜) + Whitening Powder Essence (嫩白C粉) (worth RM 1,235)", value: 7875 }
+];
+
+function formatPromoDescHTML(desc) {
+    return desc.replace(/(\((?:價值|worth) [^)]+\))/, '<span style="color:#5b7387;">$1</span>');
+}
+
+function getOrderer() { return (document.getElementById('ordererInput')?.value || '').trim(); }
+function updateOrderer() { updateTotals(); }
+
+function getRankInfo() {
+    const sel = document.getElementById('rankSelect');
+    if (!sel) return { label: '新朋友', value: 0 };
+    const v = parseFloat(sel.value);
+    const opt = sel.options[sel.selectedIndex];
+    // 嘉心版：位階判斷一律用中文原名（data-rank-zh），顯示文字才依語言翻譯
+    const zh = opt.getAttribute('data-rank-zh');
+    return { label: zh || opt.text.split('(')[0].trim(), value: v };
+}
+
+function getBonusInfo(rank, pv) {
+    let bonus = 0;
+    let isEligible = false;
+    let isPromoted = false;
+    let rankText = '';
+    let shortRankText = '';
+    let formulaText = '';
+    let promoNoticeText = '';
+
+    if (rank.label === '新朋友') {
+        if (pv >= 28001) {
+            isEligible = true;
+            isPromoted = true;
+            const eligiblePV = pv - 28000;
+            bonus = currentCurrency === 'MYR' 
+                ? Math.round((eligiblePV * 0.25) / 6.5) 
+                : Math.round(eligiblePV * 0.25);
+            
+            rankText = t('rankPromoted');
+            shortRankText = t('rankPromotedShort');
+            promoNoticeText = t('promotedNotice');
+
+            formulaText = currentCurrency === 'MYR'
+                ? `${t('formulaPrefix')}（${pv.toLocaleString()} - 28,000）PV × 25% ÷ 6.5 = ${formatMoney(bonus)}`
+                : `${t('formulaPrefix')}（${pv.toLocaleString()} - 28,000）PV × 25% = ${formatMoney(bonus)}`;
+        }
+    } else if (rank.value > 0) {
+        isEligible = true;
+        bonus = currentCurrency === 'MYR' 
+            ? Math.round((pv * rank.value) / 6.5) 
+            : Math.round(pv * rank.value);
+        rankText = `${rankName(rank.label)} (${Math.round(rank.value * 100)}%)`;
+        shortRankText = `${rankName(rank.label)} × ${Math.round(rank.value * 100)}%`;
+        formulaText = currentCurrency === 'MYR'
+            ? `${t('formulaPrefix')}${pv.toLocaleString()} PV × ${Math.round(rank.value * 100)}% ÷ 6.5 = ${formatMoney(bonus)}`
+            : `${t('formulaPrefix')}${pv.toLocaleString()} PV × ${Math.round(rank.value * 100)}% = ${formatMoney(bonus)}`;
+    }
+
+    return { bonus, isEligible, isPromoted, rankText, shortRankText, formulaText, promoNoticeText };
+}
+
+function calculateGiftQty(pv) {
+    let giftCount = 0;
+    // 平日版無任何活動贈品與新品買6送2，僅年終特惠版計算
+    if (currentAppMode === 'anniversary') {
+        const activePromo = PROMOS.find(p => pv >= p.threshold);
+        if (activePromo) {
+            if (activePromo.threshold === 50000) giftCount += 4;
+            else if (activePromo.threshold === 32000) giftCount += 3;
+        }
+        PRODUCT_DATA.filter(p => p.buy6Get2).forEach(p => {
+            const qty = quantities[p.id] || 0;
+            if (qty >= 6) {
+                const sets = Math.floor(qty / 6);
+                giftCount += sets * 2; // 買6送2 (限同品項)
+            }
+        });
+    }
+    return giftCount;
+}
+
+window.resetAll = function() {
+    quantities = {};
+    window.lastDataKey = "";
+    const inp = document.getElementById('searchInput');
+    if (inp) inp.value = '';
+    document.getElementById('ordererInput').value = '';
+    document.getElementById('rankSelect').selectedIndex = 0;
+    renderTable();
+    showMessage(t('listReset'));
+};
+
+function showMessage(msg) {
+    const toast = document.createElement('div');
+    toast.className = 'fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[100] toast-animate';
+    toast.style.cssText = 'background:rgba(31,58,82,0.92);color:white;padding:14px 28px;border-radius:20px;font-weight:900;font-size:14px;box-shadow:0 8px 32px rgba(0,0,0,0.3);backdrop-filter:blur(12px);white-space:nowrap;';
+    toast.innerText = msg;
+    document.body.appendChild(toast);
+    setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.2s'; setTimeout(() => toast.remove(), 220); }, 1500);
+}
+
+function toggleSection(sectionId, forceOpen = null) {
+    const container = document.getElementById(`${sectionId}Container`);
+    const chevron = document.getElementById(`${sectionId}Chevron`);
+    if (!container) return;
+
+    const isCurrentlyHidden = container.classList.contains('hidden');
+    const shouldOpen = forceOpen !== null ? forceOpen : isCurrentlyHidden;
+
+    if (shouldOpen) {
+        container.classList.remove('hidden');
+        if (chevron) chevron.style.transform = 'rotate(0deg)';
+    } else {
+        container.classList.add('hidden');
+        if (chevron) chevron.style.transform = 'rotate(-90deg)';
+    }
+}
+window.toggleSection = toggleSection;
+
+function updateSectionBadge(type, count) {
+    const badge = document.getElementById(`${type}Badge`);
+    if (!badge) return;
+    if (count > 0) {
+        badge.innerText = (currentLang === 'en' && count === 1) ? '1 item' : t('itemsUnit', { n: count });
+        badge.classList.remove('hidden');
+    } else {
+        badge.classList.add('hidden');
+    }
+}
+
+function renderTable() {
+    const searchTerm = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+    const sc = document.getElementById('skincareContainer');
+    const hc = document.getElementById('healthContainer');
+    const fc = document.getElementById('feeContainer');
+    sc.innerHTML = '';
+    hc.innerHTML = '';
+    let scCount = 0, hcCount = 0;
+    PRODUCT_DATA
+        .filter(p => p.name.includes(searchTerm) || (p.nameEn || '').toLowerCase().includes(searchTerm) || p.id.toLowerCase().includes(searchTerm) || p.alias.toLowerCase().includes(searchTerm) || pAlias(p).toLowerCase().includes(searchTerm))
+        .forEach(item => {
+            if (item.isHealth) {
+                hc.appendChild(createRow(item, false));
+                hcCount++;
+            } else {
+                sc.appendChild(createRow(item, false));
+                scCount++;
+            }
+        });
+    fc.innerHTML = '';
+    FEES.forEach(item => fc.appendChild(createRow(item, true)));
+
+    if (searchTerm) {
+        if (scCount > 0) toggleSection('skincare', true);
+        if (hcCount > 0) toggleSection('health', true);
+        if (FEES.length > 0) toggleSection('fee', true);
+    }
+
+    updateTotals();
+    if (window.lucide) window.lucide.createIcons();
+}
+
+function createRow(item, isFee = false) {
+    const div = document.createElement('div');
+    div.className = 'product-row';
+    div.setAttribute('data-id', item.id);
+    div.style.cssText = `display:flex;align-items:center;padding:14px;${isFee ? 'background:rgba(167,199,231,0.04);' : ''}`;
+    const qty = quantities[item.id] || 0;
+    const price = getPrice(item);
+    div.innerHTML = `
+        <div style="flex:1;overflow:hidden;padding-right:8px;min-width:0;">
+            <div class="item-name" style="display:flex;align-items:baseline;flex-wrap:wrap;gap:3px;">
+                <span>${pName(item)}</span>
+                ${item.alias ? `<span class="item-alias">(${pAlias(item)})</span>` : ''}
+                ${item.showLeaf ? `<span style="display:inline-flex;align-items:center;justify-content:center;padding:2px;background:#e3f1fb;border-radius:6px;margin-left:2px;"><i data-lucide="leaf" class="w-3 h-3" style="color:#3f6f99;"></i></span>` : ''}
+            </div>
+            <div class="item-sub" style="margin-top:3px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
+                ${!isFee ? `<span style="color:#b9cfe0;font-weight:700;">#${item.id}</span>` : ''}
+                <span style="color:#2c567a;font-weight:900;">${formatMoney(price)}</span>
+                ${item.pv > 0 ? `<span style="color:#5b8db8;font-weight:900;">${item.pv}_PV</span>` : ''}
+            </div>
+        </div>
+        <div style="width:100px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+            <div class="qty-wrap">
+                <button type="button" class="qty-btn" onclick="updateQty('${item.id}', -1)">−</button>
+                <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" spellcheck="false"
+                    class="qty-input"
+                    onfocus="this.select()"
+                    oninput="handleQtyInput('${item.id}', this)"
+                    onblur="handleQtyBlur('${item.id}', this)"
+                    value="${qty || ''}" placeholder="0">
+                <button type="button" class="qty-btn" onclick="updateQty('${item.id}', 1)">+</button>
+            </div>
+        </div>
+        <div class="row-subtotal" style="width:86px;flex-shrink:0;text-align:right;">
+            <div class="money-font" style="${qty > 0 ? '' : 'color:#d3e3ef'}">${formatMoney(qty * price)}</div>
+            <div class="pv-font" style="margin-top:2px;">${item.pv > 0 && qty > 0 ? `${(qty * item.pv).toLocaleString()}_PV` : ''}</div>
+        </div>
+    `;
+    return div;
+}
+
+function updateRowSubtotal(id) {
+    const allItems = [...PRODUCT_DATA, ...FEES];
+    const item = allItems.find(i => i.id === id);
+    if (!item) return;
+    const qty = quantities[id] || 0;
+    const price = getPrice(item);
+    const row = document.querySelector(`.product-row[data-id="${id}"]`);
+    if (!row) return;
+    const subtotal = row.querySelector('.row-subtotal');
+    if (subtotal) {
+        const moneyEl = subtotal.querySelector('.money-font');
+        const pvEl    = subtotal.querySelector('.pv-font');
+        if (moneyEl) {
+            moneyEl.innerText = formatMoney(qty * price);
+            moneyEl.style.color = qty > 0 ? '' : '#d3e3ef';
+        }
+        if (pvEl) {
+            pvEl.innerText = (item.pv > 0 && qty > 0) ? `${(qty * item.pv).toLocaleString()}_PV` : '';
+        }
+    }
+}
+
+function updateQty(id, delta) {
+    quantities[id] = Math.max(0, (quantities[id] || 0) + delta);
+    updateRow(id);
+    updateTotals();
+}
+
+function updateRow(id) {
+    const qty = quantities[id] || 0;
+    const row = document.querySelector(`.product-row[data-id="${id}"]`);
+    if (row) {
+        const input = row.querySelector('.qty-input');
+        if (input) input.value = qty > 0 ? qty : '';
+    }
+    updateRowSubtotal(id);
+}
+
+function handleQtyInput(id, inputEl) {
+    const clean = inputEl.value.replace(/[^0-9]/g, '');
+    if (inputEl.value !== clean) {
+        inputEl.value = clean;
+    }
+    const val = parseInt(clean, 10) || 0;
+    quantities[id] = val;
+    updateRowSubtotal(id);
+    updateTotals();
+}
+
+function handleQtyBlur(id, inputEl) {
+    const qty = quantities[id] || 0;
+    inputEl.value = qty > 0 ? qty : '';
+    updateRowSubtotal(id);
+    updateTotals();
+}
+
+function setQty(id, val) {
+    quantities[id] = Math.max(0, parseInt(val, 10) || 0);
+    updateRow(id);
+    updateTotals();
+}
+
+function updateTotals() {
+    let price = 0, pv = 0, prodQty = 0;
+    PRODUCT_DATA.forEach(item => {
+        const qty = quantities[item.id] || 0;
+        price += getPrice(item) * qty; pv += item.pv * qty; prodQty += qty;
+    });
+    FEES.forEach(item => { price += getPrice(item) * (quantities[item.id] || 0); });
+
+    document.getElementById('totalPrice').innerText = formatMoney(price);
+    document.getElementById('totalPV').innerText = pv.toLocaleString();
+
+    const skincareCount = PRODUCT_DATA.filter(p => !p.isHealth).reduce((acc, p) => acc + (quantities[p.id] || 0), 0);
+    const healthCount = PRODUCT_DATA.filter(p => p.isHealth).reduce((acc, p) => acc + (quantities[p.id] || 0), 0);
+    const feeCount = FEES.reduce((acc, p) => acc + (quantities[p.id] || 0), 0);
+
+    updateSectionBadge('skincare', skincareCount);
+    updateSectionBadge('health', healthCount);
+    updateSectionBadge('fee', feeCount);
+
+    const activePromo = (currentAppMode === 'anniversary') ? PROMOS.find(p => pv >= p.threshold) : null;
+    const noticeEl = document.getElementById('promoNotice');
+    noticeEl.innerHTML = activePromo ? `${t('reached')}${formatPromoDescHTML(promoDesc(activePromo))}` : '';
+
+    const rank = getRankInfo();
+    const bInfo = getBonusInfo(rank, pv);
+    const bonusWrap = document.getElementById('bonusWrap');
+    if (bInfo.isEligible) {
+        bonusWrap.style.cssText = 'border-left:1.5px solid var(--border);padding-left:10px;display:flex !important;flex-direction:column;';
+        document.getElementById('totalBonus').innerText = formatMoney(bInfo.bonus);
+        document.getElementById('bonusRankLabel').innerText = bInfo.shortRankText;
+    } else {
+        bonusWrap.style.cssText = 'display:none !important;';
+    }
+
+    document.getElementById('modalTotal').innerText = formatMoney(price);
+    document.getElementById('modalPV').innerText = pv.toLocaleString();
+    document.getElementById('modalProdQty').innerText = prodQty;
+    document.getElementById('modalGiftQty').innerText = calculateGiftQty(pv);
+}
+
+function toggleSummary(show) {
+    const modal = document.getElementById('summaryModal');
+    const content = document.getElementById('summaryContent');
+    if (show) {
+        content.innerHTML = '';
+        const orderer = getOrderer();
+        const rank = getRankInfo();
+        const modalChip = document.getElementById('modalOrdererChip');
+        const modalOrdererName = document.getElementById('modalOrdererName');
+        if (orderer) {
+            modalChip.classList.remove('hidden');
+            modalOrdererName.innerText = orderer;
+        } else {
+            modalChip.classList.add('hidden');
+        }
+
+        const activeItems = [...PRODUCT_DATA, ...FEES].filter(i => (quantities[i.id] || 0) > 0);
+        let currentPV = 0;
+
+        if (activeItems.length === 0) {
+            content.innerHTML = `<tr><td colspan="3" style="padding:80px 20px;text-align:center;color:#b9cfe0;font-weight:900;font-size:15px;">${t('emptyList')}</td></tr>`;
+            document.getElementById('modalPromoSection').classList.add('hidden');
+            document.getElementById('modalBonusSection').classList.add('hidden');
+        } else {
+            activeItems.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.style.borderBottom = '1px solid var(--border)';
+                const qty = quantities[item.id];
+                const price = getPrice(item);
+                if (!item.isFee) currentPV += item.pv * qty;
+                tr.innerHTML = `
+                    <td style="padding:14px 20px;text-align:left;">
+                        <div class="item-name" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+                            ${pName(item)}
+                            ${item.showLeaf ? `<i data-lucide="leaf" class="w-3 h-3" style="color:#3f6f99;"></i>` : ''}
+                        </div>
+                        <div class="item-sub" style="margin-top:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                            ${!item.isFee ? `<span style="color:#b9cfe0;font-weight:700;">#${item.id}</span>` : ''}
+                            ${(!item.isFee && item.alias) ? `<span style="color:#3f6f99;font-weight:800;">(${pAlias(item)})</span>` : ''}
+                        </div>
+                    </td>
+                    <td style="padding:14px 8px;text-align:center;font-weight:900;color:var(--text-1);font-size:var(--money-size);">×${qty}</td>
+                    <td style="padding:14px 20px;text-align:right;">
+                        <div class="money-font">${formatMoney(qty * price)}</div>
+                        ${(!item.isFee && item.pv > 0) ? `<div class="pv-font" style="margin-top:2px;">${(qty * item.pv).toLocaleString()}_PV</div>` : ''}
+                    </td>`;
+                content.appendChild(tr);
+            });
+
+            const promo = (currentAppMode === 'anniversary') ? PROMOS.find(p => currentPV >= p.threshold) : null;
+            const promoSec = document.getElementById('modalPromoSection');
+            if (promo) {
+                promoSec.classList.remove('hidden');
+                document.getElementById('modalPromoDesc').innerHTML = formatPromoDescHTML(promoDesc(promo));
+            } else {
+                promoSec.classList.add('hidden');
+            }
+
+            if (currentAppMode === 'anniversary') {
+                PRODUCT_DATA.filter(p => p.buy6Get2 && (quantities[p.id] || 0) >= 6).forEach(p => {
+                    const giftQty = Math.floor(quantities[p.id] / 6) * 2;
+                    const trGift = document.createElement('tr');
+                    trGift.style.cssText = 'background:#eef7fd;border-bottom:1px solid #cfe4f5;';
+                    trGift.innerHTML = `
+                        <td style="padding:10px 20px;color:#3f6f99;font-weight:900;font-size:var(--sub-size);display:flex;align-items:center;gap:4px;">
+                            <i data-lucide="arrow-right-to-line" class="w-4 h-4 shrink-0"></i> ${t('giftBuy6', { name: pName(p) })}
+                        </td>
+                        <td style="padding:10px 8px;text-align:center;color:#3f6f99;font-weight:900;font-size:var(--sub-size);">×${giftQty}</td>
+                        <td style="padding:10px 20px;text-align:right;color:#3f6f99;font-weight:900;font-size:var(--sub-size);font-style:italic;">FREE</td>
+                    `;
+                    content.appendChild(trGift);
+                });
+            }
+
+            const bonusSec = document.getElementById('modalBonusSection');
+            const bInfo = getBonusInfo(rank, currentPV);
+            if (bInfo.isEligible) {
+                bonusSec.classList.remove('hidden');
+                document.getElementById('modalRankName').innerText = bInfo.rankText;
+                document.getElementById('modalBonusAmt').innerText = formatMoney(bInfo.bonus);
+                document.getElementById('modalBonusFormula').innerText = bInfo.formulaText;
+
+                const promoTag = document.getElementById('modalPromotionTag');
+                if (promoTag) {
+                    if (bInfo.promoNoticeText) {
+                        promoTag.style.display = 'block';
+                        promoTag.innerText = bInfo.promoNoticeText;
+                    } else {
+                        promoTag.style.display = 'none';
+                    }
+                }
+            } else {
+                bonusSec.classList.add('hidden');
+            }
+
+            // 按下打開「訂單明細」時觸發計次上傳（內部會自動比對訂單內容，若無變動則防止重複計次）
+            const text = generateFullOrderText();
+            uploadToSheet(text);
+        }
+        modal.classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+    } else {
+        modal.classList.add('hidden');
+    }
+}
+
+window.copyToClipboard = function() {
+    const activeItems = [...PRODUCT_DATA, ...FEES].filter(i => (quantities[i.id] || 0) > 0);
+    if (activeItems.length === 0) { showMessage(t('cannotCopy')); return; }
+
+    // 直接呼叫產生器
+    const text = generateFullOrderText();
+
+    // 複製到剪貼簿
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+            .then(() => showMessage(t('copied')))
+            .catch(() => fallbackCopy(text));
+    } else {
+        fallbackCopy(text);
+    }
+};
+
+function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+        document.execCommand('copy');
+        showMessage(t('copied'));
+    } catch(e) {
+        showMessage(t('copyFailed'));
+    }
+    document.body.removeChild(ta);
+}
+
+function buildSnapshotHTML() {
+    const orderer = getOrderer();
+    const rank = getRankInfo();
+    const activeItems = [...PRODUCT_DATA, ...FEES].filter(i => (quantities[i.id] || 0) > 0);
+    let totalPrice = 0, totalPV = 0, prodQty = 0;
+    activeItems.forEach(item => {
+        const qty = quantities[item.id] || 0;
+        const price = getPrice(item);
+        totalPrice += price * qty;
+        if (!item.isFee) { totalPV += item.pv * qty; prodQty += qty; }
+    });
+    const promo = (currentAppMode === 'anniversary') ? PROMOS.find(p => totalPV >= p.threshold) : null;
+    const giftQty = calculateGiftQty(totalPV);
+    const bInfo = getBonusInfo(rank, totalPV);
+    const now = new Date();
+    const dateStr = `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    const versionLabel = currentAppMode === 'anniversary' ? t('versionAnniversary') : t('versionRegular');
+    const currencyLabel = t('currencyVersion');
+
+    let rowsHTML = '';
+    if (activeItems.length === 0) {
+        rowsHTML = `<tr><td colspan="3" style="padding:40px 16px;text-align:center;color:#8aa3b8;font-size:16px;font-weight:700;">${t('emptyList')}</td></tr>`;
+    } else {
+        activeItems.forEach(item => {
+            const qty = quantities[item.id];
+            const price = getPrice(item);
+            rowsHTML += `
+            <tr style="border-bottom:1px solid #eef6fc;">
+                <td style="padding:14px 18px;">
+                    <div style="font-weight:900;font-size:17px;color:#1f3a52;">${pName(item)}${item.alias ? ` (${pAlias(item)})` : ''}</div>
+                    ${!item.isFee ? `<div style="font-size:13px;color:#8aa3b8;font-weight:700;margin-top:3px;">#${item.id}</div>` : ''}
+                </td>
+                <td style="padding:14px 10px;text-align:center;font-weight:900;font-size:18px;color:#1f3a52;">×${qty}</td>
+                <td style="padding:14px 18px;text-align:right;">
+                    <div style="font-weight:900;font-size:17px;color:#3f6f99;">${formatMoney(qty * price)}</div>
+                    ${(!item.isFee && item.pv > 0) ? `<div style="font-size:13px;font-weight:800;color:#5b8db8;margin-top:2px;">${(qty * item.pv).toLocaleString()} PV</div>` : ''}
+                </td>
+            </tr>`;
+        });
+        if (currentAppMode === 'anniversary') {
+            PRODUCT_DATA.filter(p => p.buy6Get2 && (quantities[p.id] || 0) >= 6).forEach(p => {
+                const gq = Math.floor(quantities[p.id] / 6) * 2;
+                rowsHTML += `
+                <tr style="background:#eef7fd;border-bottom:1px solid #cfe4f5;">
+                    <td style="padding:10px 18px;color:#3f6f99;font-weight:900;font-size:15px;" colspan="2">🎁 ${t('giftBuy6', { name: pName(p) })}</td>
+                    <td style="padding:10px 18px;text-align:right;color:#3f6f99;font-weight:900;font-size:15px;">×${gq} FREE</td>
+                </tr>`;
+            });
+        }
+    }
+
+    const promoHTML = promo ? `
+    <div style="background:#eaf4fc;border-top:2px solid #cfe4f5;padding:16px 20px;">
+        <div style="color:#2c567a;font-weight:900;font-size:15px;margin-bottom:5px;">${t('promoGiftTitleSnap')}</div>
+        <div style="color:#3f6f99;font-weight:700;font-size:16px;">${formatPromoDescHTML(promoDesc(promo))}</div>
+    </div>` : '';
+
+    const promotionBadgeHTML = bInfo.promoNoticeText ? `
+    <div style="font-size:12px;font-weight:900;color:#3f6f99;background:#eaf4fc;border:1px solid #c5def2;padding:5px 10px;border-radius:8px;margin-top:6px;">
+        ${bInfo.promoNoticeText}
+    </div>` : '';
+
+    const bonusHTML = bInfo.isEligible ? `
+    <div style="padding:16px 20px;border-top:1px solid #d6e7f5;background:linear-gradient(135deg,rgba(91,141,184,0.04),rgba(167,199,231,0.02));">
+        <div style="border:1.5px solid rgba(91,141,184,0.2);border-radius:14px;padding:14px 18px;background:rgba(91,141,184,0.04);">
+            <div style="color:#3f6f99;font-weight:900;font-size:14px;margin-bottom:8px;">${t('bonusCalcSnap')}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:15px;font-weight:700;color:#5b7387;">${t('rankLabel')}<span style="color:#3f6f99;">${bInfo.rankText}</span></span>
+                <span style="font-size:22px;font-weight:900;color:#3f6f99;">${formatMoney(bInfo.bonus)}</span>
+            </div>
+            ${promotionBadgeHTML}
+            <div style="font-size:13px;color:#7fa8cc;margin-top:5px;">${bInfo.formulaText}</div>
+        </div>
+    </div>` : '';
+
+    return `
+    <div style="font-family:'Noto Sans TC',sans-serif;width:420px;background:white;border-radius:0;overflow:hidden;">
+        <!-- Header -->
+        <div style="background:linear-gradient(135deg,#bfdcf5 0%,#a7c7e7 60%,#8fb8dc 100%);padding:16px 20px 14px;text-align:center;">
+            <div style="font-size:22px;font-weight:900;color:#1f3a52;letter-spacing:0.04em;line-height:1.2;">${t('orderDetails')}</div>
+            <div style="font-size:12px;color:#2c567a;font-weight:700;margin-top:4px;letter-spacing:0.04em;">
+                ${versionLabel} (${currencyLabel})
+            </div>
+            <div style="display:flex;align-items:center;justify-content:${orderer ? 'space-between' : 'center'};margin-top:10px;padding-top:8px;border-top:1px solid rgba(31,58,82,0.18);font-size:12px;color:#1f3a52;">
+                ${orderer ? `<div style="font-weight:900;">${t('snapOrderer')}${orderer}</div>` : ''}
+                <div style="font-weight:700;color:#2c567a;">📅 ${dateStr}</div>
+            </div>
+        </div>
+
+        <!-- Table Header -->
+        <div style="display:flex;background:#eef6fc;padding:10px 18px;border-bottom:1px solid #d6e7f5;">
+            <div style="flex:1;font-size:13px;font-weight:800;color:#5b7387;letter-spacing:0.08em;">${t('productName')}</div>
+            <div style="width:50px;text-align:center;font-size:13px;font-weight:800;color:#5b7387;">${t('qty')}</div>
+            <div style="width:110px;text-align:right;font-size:13px;font-weight:800;color:#5b7387;">${t('amountPV2')}</div>
+        </div>
+
+        <!-- Rows -->
+        <table style="width:100%;border-collapse:collapse;">${rowsHTML}</table>
+
+        ${promoHTML}
+        ${bonusHTML}
+
+        <!-- Footer Summary -->
+        <div style="background:#f6fafe;border-top:2px solid #d6e7f5;padding:16px 20px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:nowrap;gap:8px;">
+                <div style="display:flex;gap:${currentLang === 'en' ? 12 : 16}px;">
+                    <div style="text-align:center;white-space:nowrap;">
+                        <div style="font-size:12px;color:#5b7387;font-weight:700;">${t('prodQty')}</div>
+                        <div style="font-size:22px;font-weight:900;color:#1f3a52;">${prodQty}</div>
+                    </div>
+                    <div style="text-align:center;border-left:1.5px solid #d6e7f5;padding-left:${currentLang === 'en' ? 10 : 14}px;white-space:nowrap;">
+                        <div style="font-size:12px;color:#5b7387;font-weight:700;">${t('giftQty')}</div>
+                        <div style="font-size:22px;font-weight:900;color:#4a7ca8;">${giftQty}</div>
+                    </div>
+                    <div style="text-align:center;border-left:1.5px solid #d6e7f5;padding-left:${currentLang === 'en' ? 10 : 14}px;white-space:nowrap;">
+                        <div style="font-size:12px;color:#5b7387;font-weight:700;">${t('totalPV')}</div>
+                        <div style="font-size:22px;font-weight:900;color:#5b8db8;">${totalPV.toLocaleString()}</div>
+                    </div>
+                </div>
+                <div style="text-align:right;white-space:nowrap;">
+                    <div style="font-size:12px;color:#5b7387;font-weight:700;">${t('totalAmount')}</div>
+                    <div style="font-size:28px;font-weight:900;color:#3f6f99;">${formatMoney(totalPrice)}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Watermark -->
+        <div style="background:#eaf4fc;border-top:1px solid #cfe4f5;padding:8px 18px;text-align:center;">
+            <span style="font-size:12px;color:#3f6f99;font-weight:700;letter-spacing:0.15em;">${t('credit')}</span>
+        </div>
+    </div>`;
+}
+
+window.closeImagePreview = function() {
+    const modal = document.getElementById('imagePreviewModal');
+    modal.classList.remove('active');
+    const img = document.getElementById('previewImg');
+    img.src = '';
+};
+
+window.captureAndShare = async function() {
+    const activeItems = [...PRODUCT_DATA, ...FEES].filter(i => (quantities[i.id] || 0) > 0);
+    if (activeItems.length === 0) { showMessage(t('cannotShot')); return; }
+
+    const overlay = document.getElementById('screenshotOverlay');
+    overlay.classList.add('active');
+
+    try {
+        const target = document.getElementById('snapshotTarget');
+        target.style.display = 'block';
+        target.innerHTML = buildSnapshotHTML();
+
+        await new Promise(r => setTimeout(r, 350));
+
+        const canvas = await html2canvas(target, {
+            scale: 2,
+            useCORS: true,
+            allowTaint: true,
+            backgroundColor: '#ffffff',
+            width: 420,
+            windowWidth: 460,
+            logging: false,
+            onclone: (clonedDoc) => {
+                const el = clonedDoc.getElementById('snapshotTarget');
+                if (el) {
+                    el.style.display = 'block';
+                    el.style.position = 'static';
+                    el.style.left = '0';
+                }
+            }
+        });
+
+        target.style.display = 'none';
+        target.innerHTML = '';
+        overlay.classList.remove('active');
+
+        const dataURL = canvas.toDataURL('image/png');
+        const previewImg = document.getElementById('previewImg');
+        previewImg.src = dataURL;
+        document.getElementById('summaryModal').classList.add('hidden');
+        const previewModal = document.getElementById('imagePreviewModal');
+        previewModal.classList.add('active');
+        if (window.lucide) window.lucide.createIcons();
+
+        try {
+            const blob = await (await fetch(dataURL)).blob();
+            const orderer = getOrderer();
+            const fileName = orderer ? t('shotFileOrderer', { name: orderer }) : t('shotFile');
+            const file = new File([blob], fileName, { type: 'image/png' });
+            if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({ title: t('shotShareTitle'), files: [file] });
+            }
+        } catch(_) { /* preview already shown; native share optional */ }
+
+    } catch (err) {
+        overlay.classList.remove('active');
+        document.getElementById('snapshotTarget').style.display = 'none';
+        document.getElementById('snapshotTarget').innerHTML = '';
+        console.error('Screenshot error:', err);
+        showMessage(t('shotFailed') + err.message);
+    }
+};
+
+// 手機版在跳出輸入鍵盤時，自動暫時隱藏底部總金額/總PV區塊，騰出可視空間
+function initBottomBarKeyboardHandler() {
+    const bottomBar = document.getElementById('bottomBar');
+    if (!bottomBar) return;
+
+    // 監聽所有輸入焦點
+    document.addEventListener('focusin', (e) => {
+        if (!e.target) return;
+        const tag = e.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') {
+            // 排除彈窗內的輸入，避免影響彈窗內操作
+            const inModal = e.target.closest('#summaryModal, #editCommentModal, #deleteCommentModal, #editReplyModal, #deleteReplyModal, #imagePreviewModal');
+            if (!inModal) {
+                bottomBar.classList.add('bottom-bar-hidden');
+            }
+        }
+    });
+
+    document.addEventListener('focusout', (e) => {
+        // 短暫延遲判斷是否切換到另一個輸入框
+        setTimeout(() => {
+            const active = document.activeElement;
+            const isInputActive = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA');
+            const inModal = isInputActive && active.closest('#summaryModal, #editCommentModal, #deleteCommentModal, #editReplyModal, #deleteReplyModal, #imagePreviewModal');
+            if (!isInputActive || inModal) {
+                bottomBar.classList.remove('bottom-bar-hidden');
+            }
+        }, 120);
+    });
+
+    // 支援現代手機瀏覽器 Visual Viewport API 偵測鍵盤彈出/收起
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => {
+            const heightDiff = window.innerHeight - window.visualViewport.height;
+            if (heightDiff > 150) {
+                bottomBar.classList.add('bottom-bar-hidden');
+            } else {
+                const active = document.activeElement;
+                if (!active || (active.tagName !== 'INPUT' && active.tagName !== 'TEXTAREA')) {
+                    bottomBar.classList.remove('bottom-bar-hidden');
+                }
+            }
+        });
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    applyStaticI18n();
+    renderTable();
+    renderBulletinBar();
+    renderQuoteMarquee();
+    loadQuotesFromSheet();
+    loadBulletinMessages();
+    loadFeedbackMessages();
+    initBottomBarKeyboardHandler();
+
+    // 定時每 3 分鐘在背景自動檢查一次 Google Sheet 公佈欄與天麗語錄最新訊息
+    setInterval(() => {
+        loadBulletinMessages();
+        loadQuotesFromSheet();
+    }, 3 * 60 * 1000);
+
+    // 當手機解鎖、或從其他 App 切換回計算機時，立即在背景自動更新公佈欄與天麗語錄
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+            loadBulletinMessages();
+            loadQuotesFromSheet();
+        }
+    });
+    window.addEventListener('focus', () => {
+        loadBulletinMessages();
+        loadQuotesFromSheet();
+    });
+});
+
+// 【新增】統一明細產生器：確保複製與截圖的內容 100% 一致
+function generateFullOrderText() {
+    const orderer = getOrderer();
+    const rank = getRankInfo();
+    const activeItems = [...PRODUCT_DATA, ...FEES].filter(i => (quantities[i.id] || 0) > 0);
+    
+    let totalPrice = 0, totalPV = 0, prodQty = 0;
+    let lines = [];
+
+    const versionTitle = currentAppMode === 'anniversary' ? t('versionAnniversary') : t('versionRegular');
+    const currencyName = t('currencyVersion');
+    const currencyFullName = t('currencyVersion');
+
+    lines.push('═════════════');
+    lines.push(t('txtHeader', { v: versionTitle, c: currencyName }));
+    lines.push('═════════════');
+    if (orderer) lines.push(`${t('txtOrderer')}${orderer}`);
+    lines.push(`${t('txtCurrency')}${currencyFullName}`);
+    
+    const now = new Date();
+    currentOrderTime = `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    
+    lines.push(`${t('txtDate')}${currentOrderTime}`);
+    lines.push('─────────────');
+
+    activeItems.forEach(item => {
+        const qty = quantities[item.id] || 0;
+        const price = getPrice(item);
+        const subtotal = price * qty;
+        totalPrice += subtotal;
+        if (!item.isFee) { totalPV += item.pv * qty; prodQty += qty; }
+        const alias = item.alias ? ` (${pAlias(item)})` : '';
+        lines.push(`▪ ${pName(item)}${alias}`);
+        lines.push(t('txtQty', { q: qty, m: formatMoney(subtotal) }));
+        if (!item.isFee && item.pv > 0) {
+            lines.push(`${t('txtPV')}${(item.pv * qty).toLocaleString()}`);
+        }
+    });
+
+    // 贈品邏輯（僅年終特惠版）
+    if (currentAppMode === 'anniversary') {
+        const newHealthGifts = PRODUCT_DATA.filter(p => p.buy6Get2 && (quantities[p.id] || 0) >= 6);
+        if (newHealthGifts.length > 0) {
+            lines.push('─────────────');
+            lines.push(t('txtBuy6Title'));
+            newHealthGifts.forEach(p => {
+                const gq = Math.floor(quantities[p.id] / 6) * 2;
+                lines.push(`  ${pName(p)} ×${gq}`);
+            });
+        }
+
+        const promo = PROMOS.find(p => totalPV >= p.threshold);
+        if (promo) {
+            lines.push('─────────────');
+            lines.push(t('txtPromoTitle'));
+            lines.push(`  ${promoDesc(promo)}`);
+        }
+    }
+
+    lines.push('═════════════');
+    lines.push(`${t('txtProdQty')}${prodQty}`);
+    lines.push(`${t('txtGiftQty')}${calculateGiftQty(totalPV)}`);
+    lines.push(`${t('txtTotalPV')}${totalPV.toLocaleString()}`);
+    lines.push(`${t('txtTotalAmount')}${formatMoney(totalPrice)}`);
+
+    const bInfo = getBonusInfo(rank, totalPV);
+    if (bInfo.isEligible) {
+        lines.push('─────────────');
+        lines.push(`${t('txtRank')}${bInfo.rankText}`);
+        if (bInfo.promoNoticeText) {
+            lines.push(`${t('txtPromotion')}${bInfo.promoNoticeText}`);
+        }
+        lines.push(`${t('txtBonus')}${formatMoney(bInfo.bonus)}`);
+    }
+
+    lines.push('═════════════');
+    lines.push(t('credit'));
+    
+    return lines.join('\n');
+}
+
+// 1. 產生並保存永久性的裝置指紋
+function getDeviceFingerprint() {
+    let finger = localStorage.getItem('user_fingerprint');
+    if (!finger) {
+        finger = 'ID-' + Math.floor(Date.now() / 1000) + '-' + Math.random().toString(36).substr(2, 5).toUpperCase();
+        localStorage.setItem('user_fingerprint', finger);
+    }
+    return `${finger} (${screen.width}x${screen.height})`;
+}
+
+// 2. 識別裝置類型
+function getDeviceType() {
+    const ua = navigator.userAgent;
+    if (/Mobile|iP(hone|od)|Android|BlackBerry/i.test(ua)) return "手機";
+    return "電腦";
+}
+
+// 3. 修改後的函式：接收外部傳入的文字
+async function uploadToSheet(fullText) {
+    const activeItems = [...PRODUCT_DATA, ...FEES].filter(i => (quantities[i.id] || 0) > 0);
+    if (activeItems.length === 0) return;
+
+    const orderer = getOrderer();
+    const rank = getRankInfo().label;
+
+    // 依據非零商品項目與數量、訂購人、位階、幣別建立唯一訂單特徵值
+    const activeEntries = Object.entries(quantities).filter(([_, v]) => v > 0).sort((a, b) => a[0].localeCompare(b[0]));
+    const dataKey = JSON.stringify(activeEntries) + '|' + orderer + '|' + rank + '|' + currentCurrency + '|' + currentAppMode;
+
+    // 只要訂單內容沒有改變，不管間隔幾秒，一律防止重複上傳計次
+    if (dataKey === window.lastDataKey) {
+        console.log("訂單內容未變更，防止重複上傳計次");
+        return; 
+    }
+    window.lastDataKey = dataKey;
+
+    if (!fullText) {
+        fullText = generateFullOrderText();
+    }
+
+    const shortSummary = activeItems.map(i => `${i.name}${i.alias ? '(' + i.alias + ')' : ''} x${quantities[i.id]}`).join('、');
+
+    const formattedDetails = shortSummary ? `【${shortSummary}】\n${fullText}` : fullText;
+    const timeStr = currentOrderTime || getTaipeiTimeString();
+
+    const payload = {
+        sheetName: '總表',
+        type: 'order',
+        action: 'order',
+        timeStamp: timeStr,
+        currency: currentCurrency === 'MYR' ? '國際版 (馬幣RM）' : '國際版 (馬幣RM）',
+        currentCurrency: currentCurrency,
+        orderer: orderer || '',
+        rank: rank,
+        totalPrice: document.getElementById('totalPrice')?.innerText || "RM 0",
+        totalPV: document.getElementById('totalPV')?.innerText || "0",
+        summary: shortSummary,
+        shortSummary: shortSummary,
+        details: formattedDetails,
+        deviceType: getDeviceType(),
+        fingerprint: getDeviceFingerprint(),
+        hardwareId: getDeviceFingerprint(),
+        deviceId: getDeviceFingerprint()
+    };
+
+    try {
+        const scriptURL = '';
+        await fetch(scriptURL, {
+            method: 'POST',
+            mode: 'no-cors', 
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        
+        console.log("新訂單已同步至「總表」");
+    } catch (error) {
+        console.error("上傳失敗", error);
+    }
+}
+
+// ==========================
+// 天麗語錄功能（100% 讀取 Google Sheet「天麗語錄」頁籤與本地快取）
+// ==========================
+window.allTenleadQuotes = EMBEDDED_QUOTES.slice();
+let lastQuoteIndex = -1;
+let isQuotePaused = false;
+let quoteMarqueeBound = false;
+let lastQuotesFetchTime = 0;
+
+function getRandomQuote() {
+    const list = window.allTenleadQuotes || [];
+    if (list.length === 0) return '';
+    let index;
+    do {
+        index = Math.floor(Math.random() * list.length);
+    } while (index === lastQuoteIndex && list.length > 1);
+    lastQuoteIndex = index;
+    window.currentQuoteRaw = list[index];
+    return localizeQuote(list[index]);
+}
+
+function renderQuoteMarquee() {
+    const container = document.getElementById('quoteMarqueeContainer') || document.querySelector('.quote-marquee-container');
+    const el = document.getElementById('quoteMarqueeText');
+    if (!container || !el) return;
+
+    const list = window.allTenleadQuotes || [];
+    if (list.length === 0) {
+        container.style.display = 'none';
+        return;
+    }
+
+    container.style.display = 'flex';
+
+    if (!el.innerHTML || el.innerHTML.trim() === '') {
+        el.innerHTML = getRandomQuote();
+    }
+
+    if (!quoteMarqueeBound) {
+        quoteMarqueeBound = true;
+        el.addEventListener('animationiteration', () => {
+            const currentList = window.allTenleadQuotes || [];
+            if (currentList.length <= 1) return;
+            el.innerHTML = getRandomQuote();
+        });
+
+        // 點一下暫停滾動，再點一下繼續滾動
+        container.addEventListener('click', () => {
+            isQuotePaused = !isQuotePaused;
+            el.style.animationPlayState = isQuotePaused ? 'paused' : 'running';
+        });
+    }
+}
+
+async function loadQuotesFromSheet(forceRefresh = false) {
+    const now = Date.now();
+    if (!forceRefresh && (now - lastQuotesFetchTime < 10000)) {
+        return; // 10 秒內防頻繁重複呼叫
+    }
+    lastQuotesFetchTime = now;
+
+    const scriptURL = '';
+
+    // 1. 先嘗試讀取本地快取（秒開體驗）
+    try {
+        const cached = localStorage.getItem('tenlead_quotes_cache');
+        if (cached) {
+            const parsed = JSON.parse(cached);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                window.allTenleadQuotes = parsed;
+                renderQuoteMarquee();
+            }
+        }
+    } catch (_) {}
+
+    // 2. 從 Google Sheet「天麗語錄」分頁非同步抓取最新語錄
+    try {
+        const resp = await fetch(`${scriptURL}?action=getQuotes&sheetName=${encodeURIComponent('天麗語錄')}&t=${Date.now()}`);
+        if (resp.ok) {
+            const resJson = await resp.json();
+            if (resJson && resJson.status === 'success' && Array.isArray(resJson.data)) {
+                const validQuotes = resJson.data
+                    .map(item => {
+                        if (!item) return '';
+                        const content = String(item.content || item['內容'] || item.quote || item.text || '').trim();
+                        const statusStr = String(item.status || item['狀態'] || '').trim().toLowerCase();
+                        const isInactive = Boolean(item.isDeleted || statusStr.includes('刪除') || statusStr.includes('隱藏') || statusStr.includes('停用') || statusStr === 'off' || statusStr === '0' || content.includes('[已刪除]'));
+                        return isInactive ? '' : content;
+                    })
+                    .filter(c => c.length > 0);
+
+                window.allTenleadQuotes = validQuotes;
+                try {
+                    localStorage.setItem('tenlead_quotes_cache', JSON.stringify(validQuotes));
+                } catch (_) {}
+                renderQuoteMarquee();
+            }
+        }
+    } catch (e) {
+        console.warn("從 Google Sheet 讀取天麗語錄失敗，使用本地快取：", e);
+    }
+}
+
+// ==========================
+// 公佈欄功能（讀取 Google Sheet「公佈欄」分頁）
+// ==========================
+window.allBulletinMessages = EMBEDDED_BULLETIN.map(parseBulletinItem).filter(Boolean);
+let currentBulletinIdx = 0;
+let bulletinMarqueeBound = false;
+
+function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+function parseBulletinItem(item) {
+    if (!item) return null;
+    const content = String(item.content || item['內容'] || item.公告 || item['公告內容'] || item.訊息 || item.message || item.text || item.feedback || item['意見回饋'] || '').trim();
+    if (!content) return null;
+
+    const statusStr = String(item.status || item['狀態'] || '').trim().toLowerCase();
+    const isInactive = Boolean(item.isDeleted || statusStr.includes('刪除') || statusStr.includes('隱藏') || statusStr.includes('停用') || statusStr === 'off' || statusStr === '0');
+    if (isInactive) return null;
+
+    const title = String(item.title || item['標題'] || item['主題'] || '').trim();
+    const user = String(item.user || item['發佈人'] || item['發布人'] || item['發佈者'] || item['發布者'] || item['管理員'] || item.author || item['使用人'] || item['留言人'] || '').trim();
+    let time = String(item.time || item['時間'] || item['日期'] || item.timeStamp || item.date || '').trim();
+    if (time === user) time = '';
+
+    return {
+        title: title,
+        content: content,
+        user: user || '管理員',
+        time: time ? formatDisplayTime(time) : ''
+    };
+}
+
+function getBulletinDisplayText(item) {
+    if (!item) return '';
+    const content = localizeBulletinText(item.content);
+    const title = localizeBulletinText(item.title);
+    if (!item.title) return content;
+    return currentLang === 'en' ? `[${title}] ${content}` : `【${title}】${content}`;
+}
+
+function updateBulletinCountTag() {
+    const countTag = document.getElementById('bulletinCountTag');
+    if (!countTag) return;
+    const list = window.allBulletinMessages || [];
+    if (list.length > 0) {
+        countTag.innerText = `${currentBulletinIdx + 1}/${list.length}`;
+        countTag.style.display = 'inline-block';
+    } else {
+        countTag.style.display = 'none';
+    }
+}
+
+function renderBulletinBar() {
+    const container = document.getElementById('bulletinBoardContainer');
+    const tickerEl = document.getElementById('bulletinTickerText');
+    if (!container || !tickerEl) return;
+
+    const list = window.allBulletinMessages || [];
+    if (list.length === 0) {
+        container.style.display = 'none';
+        return;
+    }
+
+    container.style.display = 'flex';
+    updateBulletinCountTag();
+
+    // 只有當尚未有內容時才進行初始填入，避免正在跑馬燈滾動時被背景請求切斷
+    if (!tickerEl.innerHTML || tickerEl.innerHTML.trim() === '') {
+        currentBulletinIdx = 0;
+        tickerEl.innerHTML = getBulletinDisplayText(list[0]);
+        updateBulletinCountTag();
+    }
+
+    if (!bulletinMarqueeBound) {
+        bulletinMarqueeBound = true;
+        tickerEl.addEventListener('animationiteration', () => {
+            const currentList = window.allBulletinMessages || [];
+            if (currentList.length <= 1) {
+                updateBulletinCountTag();
+                return;
+            }
+            currentBulletinIdx = (currentBulletinIdx + 1) % currentList.length;
+            tickerEl.innerHTML = getBulletinDisplayText(currentList[currentBulletinIdx]);
+            updateBulletinCountTag();
+        });
+    }
+}
+
+let lastBulletinFetchTime = 0;
+
+async function loadBulletinMessages(forceRefresh = false) {
+    const now = Date.now();
+    if (!forceRefresh && (now - lastBulletinFetchTime < 10000)) {
+        return; // 10 秒內防頻繁重複呼叫
+    }
+    lastBulletinFetchTime = now;
+
+    const scriptURL = '';
+    
+    // 1. 先嘗試讀取本地快取（秒開體驗）
+    try {
+        const cached = localStorage.getItem('tenlead_bulletin_cache');
+        if (cached) {
+            const parsed = JSON.parse(cached);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                window.allBulletinMessages = parsed;
+                renderBulletinBar();
+            }
+        }
+    } catch (_) {}
+
+    // 2. 從 Google Sheet「公佈欄」分頁非同步抓取最新公告
+    try {
+        const resp = await fetch(`${scriptURL}?action=getBulletin&sheetName=${encodeURIComponent('公佈欄')}&t=${Date.now()}`);
+        if (resp.ok) {
+            const resJson = await resp.json();
+            if (resJson && resJson.status === 'success') {
+                // 檢查 Google Sheet 設定中是否有公佈欄開關
+                if (resJson.settings) {
+                    for (const k in resJson.settings) {
+                        const key = String(k).toLowerCase().trim();
+                        const val = String(resJson.settings[k]).toLowerCase().trim();
+                        const isOff = ['關閉', '隱藏', '停用', 'false', '0', 'n', 'no', 'off', '不顯示', 'x'].includes(val);
+                        if (key.includes('公佈') || key.includes('公告') || key.includes('bulletin')) {
+                            if (isOff) {
+                                window.allBulletinMessages = [];
+                                renderBulletinBar();
+                                return;
+                            }
+                        }
+                    }
+                }
+
+                if (Array.isArray(resJson.data)) {
+                    const validItems = resJson.data
+                        .map(parseBulletinItem)
+                        .filter(Boolean);
+
+                    window.allBulletinMessages = validItems;
+                    try {
+                        localStorage.setItem('tenlead_bulletin_cache', JSON.stringify(validItems));
+                    } catch (_) {}
+                    renderBulletinBar();
+                    
+                    // 如果公佈欄彈窗目前開啟中，同步更新彈窗內容
+                    const modal = document.getElementById('bulletinModal');
+                    if (modal && !modal.classList.contains('hidden')) {
+                        renderBulletinModalList();
+                    }
+                }
+            }
+        }
+    } catch (e) {
+        console.warn("從 Google Sheet 讀取公佈欄失敗，使用本地快取：", e);
+    }
+}
+
+// 公佈欄 Modal 操作
+window.openBulletinModal = function() {
+    const modal = document.getElementById('bulletinModal');
+    if (!modal) return;
+    renderBulletinModalList();
+    modal.classList.remove('hidden');
+    if (window.lucide) window.lucide.createIcons();
+    // 點擊打開彈窗時，自動在背景同步確認最新公告
+    loadBulletinMessages(true);
+};
+
+window.closeBulletinModal = function() {
+    const modal = document.getElementById('bulletinModal');
+    if (modal) modal.classList.add('hidden');
+};
+
+function renderBulletinModalList() {
+    const listEl = document.getElementById('bulletinModalList');
+    const subtitleEl = document.getElementById('bulletinModalSubtitle');
+    if (!listEl) return;
+
+    const list = window.allBulletinMessages || [];
+    if (subtitleEl) {
+        subtitleEl.innerText = list.length > 0 ? t('bulletinCount', { n: list.length }) : t('noBulletinYet');
+    }
+
+    if (list.length === 0) {
+        listEl.innerHTML = `
+            <div class="text-center py-8 text-slate-400">
+                <div class="w-10 h-10 mx-auto mb-2 rounded-full flex items-center justify-center" style="background:rgba(167,199,231,0.1);color:#3f6f99;">
+                    <i data-lucide="bell-off" class="w-5 h-5"></i>
+                </div>
+                <p class="text-[13px] font-bold">${t('noBulletin')}</p>
+            </div>
+        `;
+        if (window.lucide) window.lucide.createIcons();
+        return;
+    }
+
+    listEl.innerHTML = list.map((item, idx) => {
+        const titleHtml = item.title ? `<div class="font-black text-[14px] text-slate-800 mb-1 leading-snug">${escapeHtml(localizeBulletinText(item.title))}</div>` : '';
+        const bUser = item.user === '管理員' ? t('admin') : item.user;
+        const userHtml = item.user ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold" style="background:rgba(167,199,231,0.15);color:#2c567a;"><i data-lucide="megaphone" class="w-3 h-3"></i>${escapeHtml(bUser)}</span>` : '';
+        const timeHtml = item.time ? `<span class="text-[11px] font-bold text-slate-400 flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i>${escapeHtml(item.time)}</span>` : '';
+
+        return `
+            <div class="p-3.5 rounded-2xl border transition-all" style="background:var(--surface-2);border-color:var(--border);">
+                <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black text-white shrink-0" style="background:linear-gradient(135deg,#5b8db8,#4a7ca8);box-shadow:0 1px 4px rgba(167,199,231,0.3);">
+                            ${idx + 1}
+                        </span>
+                        ${userHtml}
+                    </div>
+                    ${timeHtml}
+                </div>
+                ${titleHtml}
+                <div class="text-[13px] font-semibold text-slate-700 leading-relaxed whitespace-pre-wrap pl-1" style="word-break: break-word;">${escapeHtml(localizeBulletinText(item.content))}</div>
+            </div>
+        `;
+    }).join('');
+
+    if (window.lucide) window.lucide.createIcons();
+}
+
+// 意見回饋與留言區功能
+window.allFeedbackMessages = [];
+
+function getTaipeiTimeString() {
+    try {
+        const d = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Taipei" }));
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const h = String(d.getHours()).padStart(2, '0');
+        const min = String(d.getMinutes()).padStart(2, '0');
+        const s = String(d.getSeconds()).padStart(2, '0');
+        return `${y}/${m}/${day} ${h}:${min}:${s}`;
+    } catch (_) {
+        const now = new Date();
+        return `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+    }
+}
+
+function formatDisplayTime(str) {
+    if (!str) return '';
+    str = String(str).trim();
+    if (/^\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}\s+\d{1,2}:\d{1,2}/.test(str)) {
+        return str.replace(/-/g, '/');
+    }
+    const d = new Date(str);
+    if (!isNaN(d.getTime())) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const h = String(d.getHours()).padStart(2, '0');
+        const min = String(d.getMinutes()).padStart(2, '0');
+        const s = String(d.getSeconds()).padStart(2, '0');
+        return `${y}/${m}/${day} ${h}:${min}:${s}`;
+    }
+    return str;
+}
+
+function applyFeedbackVisibility(settings) {
+    let isInputEnabled = true;     // 意見回饋輸入框（預設開啟）
+    let isCommentsEnabled = true;  // 留言區歷史清單（預設開啟）
+
+    if (settings && typeof settings === 'object') {
+        for (const k in settings) {
+            const key = String(k).toLowerCase().trim();
+            const val = String(settings[k]).toLowerCase().trim();
+            const isOff = ['關閉', '隱藏', '停用', 'false', '0', 'n', 'no', 'off', '不顯示', 'x'].includes(val);
+            const isOn = ['開啟', '顯示', '啟用', 'true', '1', 'y', 'yes', 'on', 'v'].includes(val);
+
+            // 1. 意見回饋開關
+            if (key.includes('意見') || key.includes('回饋') || key === 'feedback') {
+                if (isOff) isInputEnabled = false;
+                else if (isOn) isInputEnabled = true;
+            }
+            // 2. 留言區開關
+            if (key.includes('留言') || key === 'comments' || key === 'comment') {
+                if (isOff) isCommentsEnabled = false;
+                else if (isOn) isCommentsEnabled = true;
+            }
+        }
+    }
+
+    // 控制「意見回饋輸入框」卡片
+    const inputCard = document.getElementById('feedbackInputCard');
+    if (inputCard) {
+        if (isInputEnabled) {
+            inputCard.classList.remove('hidden');
+            inputCard.style.display = 'block';
+        } else {
+            inputCard.classList.add('hidden');
+            inputCard.style.display = 'none';
+        }
+    }
+
+    // 控制「留言區歷史列表」卡片
+    const commentCard = document.getElementById('commentDisplayCard');
+    if (commentCard) {
+        if (isCommentsEnabled) {
+            commentCard.classList.remove('hidden');
+            commentCard.style.display = 'block';
+        } else {
+            commentCard.classList.add('hidden');
+            commentCard.style.display = 'none';
+        }
+    }
+}
+
+async function loadFeedbackMessages(showToast = false) {
+    const scriptURL = '';
+    let loadedData = null;
+
+    try {
+        const cachedSettings = localStorage.getItem('tenlead_app_settings');
+        if (cachedSettings) {
+            applyFeedbackVisibility(JSON.parse(cachedSettings));
+        }
+    } catch (_) {}
+
+    try {
+        const resp = await fetch(`${scriptURL}?action=getFeedback&sheetName=${encodeURIComponent('意見回饋')}&t=${Date.now()}`);
+        if (resp.ok) {
+            const resJson = await resp.json();
+            if (resJson && resJson.status === 'success') {
+                if (resJson.settings) {
+                    applyFeedbackVisibility(resJson.settings);
+                    try { localStorage.setItem('tenlead_app_settings', JSON.stringify(resJson.settings)); } catch (_) {}
+                }
+                if (Array.isArray(resJson.data)) {
+                    loadedData = resJson.data
+                        .filter(item => {
+                            const c = String(item.content || item.feedback || item['內容'] || item['意見回饋'] || '').trim();
+                            const isDel = Boolean(item.isDeleted || String(item.status || item['狀態'] || '').indexOf('刪除') !== -1 || c.indexOf('[已由本人刪除]') !== -1);
+                            return c.length > 0 && !isDel;
+                        })
+                        .map(item => ({
+                            time: formatDisplayTime(item.time || item.timeStamp || item['時間'] || item.Timestamp || ''),
+                            user: item.user || item.orderer || item['使用人'] || item['留言人'] || item.User || '（匿名）',
+                            content: item.content || item.feedback || item['內容'] || item['意見回饋'] || item.Content || '',
+                            reply: item.reply || item['回覆'] || item['回覆內容'] || item.Reply || '',
+                            replyUser: item.replyUser || item['回覆人'] || item.reply_user || '',
+                            replyTime: formatDisplayTime(item.replyTime || item['回覆時間'] || item.reply_time || ''),
+                            fingerprint: item.fingerprint || item.hardwareId || ''
+                        }));
+                }
+            }
+        }
+    } catch (e) {
+        console.warn("從 Google Sheet 讀取留言失敗，使用本地快取：", e);
+    }
+
+    if (loadedData !== null) {
+        window.allFeedbackMessages = loadedData;
+        try { localStorage.setItem('tenlead_feedback_cache', JSON.stringify(loadedData)); } catch (_) {}
+    } else {
+        try {
+            const cached = localStorage.getItem('tenlead_feedback_cache');
+            if (cached) {
+                window.allFeedbackMessages = JSON.parse(cached);
+            }
+        } catch (_) {}
+    }
+
+    // 嘉心版：沒有連線到原作者的 Google Sheet 時，比照原網頁目前的設定（意見回饋：開啟、留言區：關閉）
+    if (loadedData === null) {
+        let cachedSettings2 = null;
+        try { cachedSettings2 = JSON.parse(localStorage.getItem('tenlead_app_settings') || 'null'); } catch (_) {}
+        applyFeedbackVisibility(cachedSettings2 || { '留言區': '關閉', '意見回饋': '開啟' });
+    }
+
+    renderFeedbackMessages();
+
+    if (showToast) {
+        showMessage(t('commentsUpdated'));
+    }
+}
+
+function parseRepliesList(item) {
+    if (Array.isArray(item.replies) && item.replies.length > 0) {
+        return item.replies;
+    }
+    const rawText = item.reply || item['回覆'] || item['回覆內容'] || item.Reply || '';
+    if (!rawText.trim()) return [];
+
+    const regex = /\[(\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}\s+\d{1,2}:\d{1,2}(?::\d{1,2})?)\]\s*([^:：\n]+)[：:]\s*([\s\S]*?)(?=(?:\[\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}\s+\d{1,2}:\d{1,2})|$)/g;
+    let matches = [];
+    let match;
+    while ((match = regex.exec(rawText)) !== null) {
+        let userRaw = match[2].trim();
+        let fp = '';
+        let fpMatch = userRaw.match(/\[(ID-[^\]]+)\]/);
+        let user = userRaw;
+        if (fpMatch) {
+            fp = fpMatch[1];
+            user = userRaw.replace(/\s*\[ID-[^\]]+\]/, '').trim();
+        }
+        matches.push({
+            time: formatDisplayTime(match[1].trim()),
+            user: user || '（匿名）',
+            fingerprint: fp,
+            content: match[3].trim().replace(/\n*---+\n*$/, '').trim()
+        });
+    }
+    if (matches.length > 0) return matches;
+
+    // 單筆舊格式或純文字回覆
+    let u = item.replyUser || item['回覆人'] || item.reply_user || '';
+    if (!u || u.trim() === '' || u === '匿名') u = '（匿名）';
+    return [{
+        time: formatDisplayTime(item.replyTime || item['回覆時間'] || item.reply_time || ''),
+        user: u.trim(),
+        fingerprint: item.replyFingerprint || item.replyHardwareId || '',
+        content: rawText.trim()
+    }];
+}
+
+function parseTimeToTimestamp(timeStr) {
+    if (!timeStr) return 0;
+    const clean = String(timeStr).trim().replace(/\//g, '-');
+    const ts = Date.parse(clean);
+    return isNaN(ts) ? 0 : ts;
+}
+
+function renderFeedbackMessages() {
+    const container = document.getElementById('commentListContainer');
+    const badge = document.getElementById('commentCountBadge');
+    if (!container) return;
+
+    const list = window.allFeedbackMessages || [];
+    if (badge) badge.innerText = t('commentsUnit', { n: list.length });
+
+    if (list.length === 0) {
+        container.innerHTML = `
+            <div class="text-center py-7 px-4 rounded-2xl border border-dashed" style="border-color:var(--border);background:var(--surface-2);">
+                <div class="w-9 h-9 mx-auto mb-2 rounded-full flex items-center justify-center" style="background:var(--primary-light);color:var(--primary);">
+                    <i data-lucide="message-square-dashed" class="w-4 h-4"></i>
+                </div>
+                <p class="text-xs font-bold text-slate-500">${t('noComments')}</p>
+                <p class="text-[11px] font-semibold text-slate-400 mt-0.5">${t('noCommentsHint')}</p>
+            </div>
+        `;
+        if (window.lucide) window.lucide.createIcons();
+        return;
+    }
+
+    // 由新到舊排序
+    const sorted = [...list].sort((a, b) => {
+        const tA = parseTimeToTimestamp(a.time || a.timeStamp || a['時間'] || '');
+        const tB = parseTimeToTimestamp(b.time || b.timeStamp || b['時間'] || '');
+        return tB - tA;
+    });
+
+    const myFp = getDeviceFingerprint();
+    const myFpId = myFp ? myFp.split(' ')[0] : '';
+
+    container.innerHTML = sorted.map((item, idx) => {
+        const timeStr = formatDisplayTime(item.time || item.timeStamp || item['時間'] || '');
+        const safeId = 'cmt_' + (timeStr ? String(timeStr).replace(/[^a-zA-Z0-9]/g, '_') : idx);
+        
+        let userName = item.user || item.orderer || item['使用人'] || item['留言人'] || '';
+        if (!userName || userName.trim() === '' || userName === '匿名') {
+            userName = t('anonymous');
+        } else {
+            userName = userName.trim();
+        }
+        const userInitial = userName.replace(/[（()）]/g, '').trim().charAt(0) || '匿';
+
+        const contentStr = item.content || item.feedback || item['內容'] || item['意見回饋'] || '';
+        const repliesList = parseRepliesList(item);
+
+        const itemFp = item.fingerprint || item.hardwareId || '';
+        const itemFpId = itemFp ? itemFp.split(' ')[0] : '';
+        const isMine = Boolean(myFpId && itemFpId && myFpId === itemFpId);
+
+        return `
+            <div class="p-3.5 rounded-2xl border transition-all" style="background:var(--surface-2);border-color:var(--border);">
+                <!-- 頂部：使用人與時間 -->
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2">
+                        <div class="w-6 h-6 rounded-full flex items-center justify-center font-black text-[11px] shrink-0"
+                            style="background:linear-gradient(135deg,#3f6f99,#5b8db8);color:#ffffff;box-shadow:0 2px 6px rgba(91,141,184,0.25);">
+                            ${userInitial}
+                        </div>
+                        <span class="font-black text-[13px]" style="color:var(--text-1);">${userName}</span>
+                        ${isMine ? `<span class="text-[9px] font-black px-1.5 py-0.5 rounded-full" style="background:var(--primary-light);color:var(--primary);">${t('myComment')}</span>` : ''}
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        ${isMine ? `
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="openEditCommentModal('${safeId}', '${timeStr}')"
+                                class="text-[11px] font-bold text-slate-400 hover:text-sky-700 px-1.5 py-0.5 rounded transition-all flex items-center gap-0.5"
+                                title="編輯留言" data-i18n-title="editComment">
+                                <i data-lucide="edit-2" class="w-3 h-3"></i>
+                                <span data-i18n="edit">編輯</span>
+                            </button>
+                            <button type="button" onclick="openDeleteCommentModal('${safeId}', '${timeStr}')"
+                                class="text-[11px] font-bold text-slate-400 hover:text-red-500 px-1.5 py-0.5 rounded transition-all flex items-center gap-0.5"
+                                title="刪除留言" data-i18n-title="delete">
+                                <i data-lucide="trash-2" class="w-3 h-3"></i>
+                                <span data-i18n="delete">刪除</span>
+                            </button>
+                        </div>
+                        ` : ''}
+                        <span class="text-[11px] font-bold text-slate-400 flex items-center gap-1">
+                            <i data-lucide="clock" class="w-3 h-3"></i>
+                            <span>${timeStr}</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 留言內容 -->
+                <div class="text-[13px] font-medium leading-relaxed mb-2 break-words pl-8" style="color:var(--text-1);">
+                    ${contentStr}
+                </div>
+
+                <!-- 歷史回覆串 -->
+                ${repliesList.length > 0 ? `
+                <div class="ml-8 mt-2 space-y-2">
+                    ${repliesList.map((r, rIdx) => {
+                        const rFp = r.fingerprint || '';
+                        const rFpId = rFp ? rFp.split(' ')[0] : '';
+                        const isMyReply = Boolean(myFpId && rFpId && myFpId === rFpId);
+                        return `
+                        <div class="p-2.5 rounded-xl border-l-4" style="background:var(--surface-3);border-color:var(--primary);">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-[10px] font-black px-1.5 py-0.5 rounded flex items-center gap-1" style="background:var(--primary-light);color:var(--primary);">
+                                        ${t('repliedBy', { user: (!r.user || r.user === '（匿名）') ? t('anonymous') : r.user })}
+                                    </span>
+                                    ${isMyReply ? `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded" style="background:var(--primary-light);color:var(--primary);">${t('myReply')}</span>` : ''}
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    ${isMyReply ? `
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" onclick="openEditReplyModal('${timeStr}', ${rIdx}, '${r.time}')"
+                                            class="text-[10px] font-bold text-slate-400 hover:text-sky-700 px-1 py-0.5 rounded transition-all flex items-center gap-0.5"
+                                            title="編輯回覆" data-i18n-title="editReplyTitle">
+                                            <i data-lucide="edit-2" class="w-2.5 h-2.5"></i>
+                                            <span data-i18n="edit">編輯</span>
+                                        </button>
+                                        <button type="button" onclick="openDeleteReplyModal('${timeStr}', ${rIdx}, '${r.time}')"
+                                            class="text-[10px] font-bold text-slate-400 hover:text-red-500 px-1 py-0.5 rounded transition-all flex items-center gap-0.5"
+                                            title="刪除回覆" data-i18n-title="deleteReplyTitle">
+                                            <i data-lucide="trash-2" class="w-2.5 h-2.5"></i>
+                                            <span data-i18n="delete">刪除</span>
+                                        </button>
+                                    </div>
+                                    ` : ''}
+                                    ${r.time ? `<span class="text-[10px] font-semibold text-slate-400">${r.time}</span>` : ''}
+                                </div>
+                            </div>
+                            <p class="text-[12px] font-medium leading-relaxed break-words" style="color:var(--text-1);">${r.content}</p>
+                        </div>
+                        `;
+                    }).join('')}
+                </div>
+                ` : ''}
+
+                <!-- 回覆按鈕 -->
+                <div class="flex justify-end mt-2">
+                    <button type="button" onclick="toggleReplyBox('${safeId}')"
+                        class="text-[11px] font-bold flex items-center gap-1 px-2.5 py-1 rounded-lg transition-all active:scale-95"
+                        style="color:var(--primary);background:var(--primary-light);">
+                        <i data-lucide="reply" class="w-3 h-3"></i>
+                        <span>${repliesList.length > 0 ? t('addReply') : t('replyComment')}</span>
+                    </button>
+                </div>
+
+                <!-- 回覆展開輸入區域 -->
+                <div id="replyBox-${safeId}" class="hidden mt-2.5 pt-2.5 border-t border-dashed" style="border-color:var(--border);">
+                    <div class="mb-2">
+                        <input type="text" id="replyUserInput-${safeId}"
+                            placeholder="回覆人" data-i18n-placeholder="replierPh"
+                            class="w-full p-2 rounded-xl outline-none text-[12px] font-bold"
+                            style="border:1.5px solid var(--border);background:#ffffff;color:var(--text-1);" />
+                    </div>
+                    <textarea id="replyInput-${safeId}" rows="2"
+                        placeholder="請輸入回覆內容..." data-i18n-placeholder="replyPh"
+                        class="w-full p-2.5 rounded-xl outline-none resize-none text-[12px] font-semibold"
+                        style="border:1.5px solid var(--border);background:#ffffff;color:var(--text-1);"></textarea>
+                    <div class="flex justify-end gap-2 mt-2">
+                        <button type="button" onclick="toggleReplyBox('${safeId}')"
+                            class="px-3 py-1 rounded-lg text-[11px] font-bold transition-all active:scale-95"
+                            style="background:var(--surface-3);border:1px solid var(--border);color:var(--text-2);">
+                            <span data-i18n="cancel">取消</span>
+                        </button>
+                        <button type="button" onclick="submitCommentReply('${timeStr}', '${safeId}')"
+                            class="px-3.5 py-1 rounded-lg text-[11px] font-bold text-white transition-all active:scale-95 flex items-center gap-1"
+                            style="background:linear-gradient(135deg,#3f6f99,#3f6f99);box-shadow:0 2px 8px rgba(91,141,184,0.3);">
+                            <i data-lucide="send" class="w-3 h-3"></i>
+                            <span data-i18n="sendReply">送出回覆</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    if (window.lucide) window.lucide.createIcons();
+}
+
+window.openEditCommentModal = function(safeId, timeStr) {
+    const target = window.allFeedbackMessages.find(m => {
+        const t = formatDisplayTime(m.time || m.timeStamp || m['時間'] || '');
+        return t === timeStr || m.time === timeStr || m.timeStamp === timeStr;
+    });
+    if (!target) return;
+    
+    const modal = document.getElementById('editCommentModal');
+    const input = document.getElementById('editCommentInput');
+    const timeInput = document.getElementById('editCommentTargetTime');
+    if (modal && input && timeInput) {
+        timeInput.value = timeStr;
+        input.value = target.content || target.feedback || target['內容'] || '';
+        modal.classList.remove('hidden');
+        input.focus();
+        if (window.lucide) window.lucide.createIcons();
+    }
+};
+
+window.closeEditCommentModal = function() {
+    const modal = document.getElementById('editCommentModal');
+    if (modal) modal.classList.add('hidden');
+};
+
+window.confirmSubmitEditComment = async function() {
+    const input = document.getElementById('editCommentInput');
+    const timeInput = document.getElementById('editCommentTargetTime');
+    if (!input || !timeInput) return;
+    
+    const newContent = input.value.trim();
+    if (!newContent) {
+        showMessage(t('commentEmpty'));
+        input.focus();
+        return;
+    }
+    
+    const timeStr = timeInput.value;
+    const target = window.allFeedbackMessages.find(m => {
+        const t = formatDisplayTime(m.time || m.timeStamp || m['時間'] || '');
+        return t === timeStr || m.time === timeStr || m.timeStamp === timeStr;
+    });
+    
+    if (target) {
+        target.content = newContent;
+        target.feedback = newContent;
+        target['內容'] = newContent;
+    }
+    
+    try { localStorage.setItem('tenlead_feedback_cache', JSON.stringify(window.allFeedbackMessages)); } catch (_) {}
+    renderFeedbackMessages();
+    closeEditCommentModal();
+    showMessage(t('commentEdited'));
+    
+    const fp = getDeviceFingerprint();
+    const payload = {
+        sheetName: '意見回饋',
+        type: 'editFeedback',
+        action: 'editFeedback',
+        timeStamp: timeStr,
+        targetTime: timeStr,
+        newContent: newContent,
+        fingerprint: fp,
+        hardwareId: fp,
+        editTime: getTaipeiTimeString()
+    };
+    
+    try {
+        const scriptURL = '';
+        await fetch(scriptURL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        setTimeout(() => { loadFeedbackMessages(false); }, 1500);
+    } catch (e) {
+        console.error("編輯同步失敗：", e);
+    }
+};
+
+window.openDeleteCommentModal = function(safeId, timeStr) {
+    const modal = document.getElementById('deleteCommentModal');
+    const timeInput = document.getElementById('deleteCommentTargetTime');
+    if (modal && timeInput) {
+        timeInput.value = timeStr;
+        modal.classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+    }
+};
+
+window.closeDeleteCommentModal = function() {
+    const modal = document.getElementById('deleteCommentModal');
+    if (modal) modal.classList.add('hidden');
+};
+
+window.confirmSubmitDeleteComment = async function() {
+    const timeInput = document.getElementById('deleteCommentTargetTime');
+    if (!timeInput) return;
+    const timeStr = timeInput.value;
+    
+    // 從清單中移除
+    window.allFeedbackMessages = window.allFeedbackMessages.filter(m => {
+        const t = formatDisplayTime(m.time || m.timeStamp || m['時間'] || '');
+        return !(t === timeStr || m.time === timeStr || m.timeStamp === timeStr);
+    });
+    
+    try { localStorage.setItem('tenlead_feedback_cache', JSON.stringify(window.allFeedbackMessages)); } catch (_) {}
+    renderFeedbackMessages();
+    closeDeleteCommentModal();
+    showMessage(t('commentDeleted'));
+    
+    const fp = getDeviceFingerprint();
+    const payload = {
+        sheetName: '意見回饋',
+        type: 'deleteFeedback',
+        action: 'deleteFeedback',
+        timeStamp: timeStr,
+        targetTime: timeStr,
+        fingerprint: fp,
+        hardwareId: fp,
+        deleteTime: getTaipeiTimeString()
+    };
+    
+    try {
+        const scriptURL = '';
+        await fetch(scriptURL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        setTimeout(() => { loadFeedbackMessages(false); }, 1500);
+    } catch (e) {
+        console.error("刪除同步失敗：", e);
+    }
+};
+
+window.openEditReplyModal = function(commentTimeStr, replyIdx, replyTime) {
+    const target = window.allFeedbackMessages.find(m => {
+        const t = formatDisplayTime(m.time || m.timeStamp || m['時間'] || '');
+        return t === commentTimeStr || m.time === commentTimeStr || m.timeStamp === commentTimeStr;
+    });
+    if (!target) return;
+    const replies = parseRepliesList(target);
+    const replyItem = replies[replyIdx] || replies.find(r => r.time === replyTime);
+    if (!replyItem) return;
+
+    const modal = document.getElementById('editReplyModal');
+    const input = document.getElementById('editReplyInput');
+    const cTimeEl = document.getElementById('editReplyCommentTime');
+    const rTimeEl = document.getElementById('editReplyTime');
+    const rIdxEl = document.getElementById('editReplyIdx');
+
+    if (modal && input && cTimeEl && rTimeEl && rIdxEl) {
+        cTimeEl.value = commentTimeStr;
+        rTimeEl.value = replyTime;
+        rIdxEl.value = replyIdx;
+        input.value = replyItem.content || '';
+        modal.classList.remove('hidden');
+        input.focus();
+        if (window.lucide) window.lucide.createIcons();
+    }
+};
+
+window.closeEditReplyModal = function() {
+    const modal = document.getElementById('editReplyModal');
+    if (modal) modal.classList.add('hidden');
+};
+
+window.confirmSubmitEditReply = async function() {
+    const input = document.getElementById('editReplyInput');
+    const cTimeEl = document.getElementById('editReplyCommentTime');
+    const rTimeEl = document.getElementById('editReplyTime');
+    const rIdxEl = document.getElementById('editReplyIdx');
+    if (!input || !cTimeEl || !rTimeEl) return;
+
+    const newContent = input.value.trim();
+    if (!newContent) {
+        showMessage(t('replyEmpty'));
+        input.focus();
+        return;
+    }
+
+    const commentTimeStr = cTimeEl.value;
+    const replyTime = rTimeEl.value;
+    const replyIdx = parseInt(rIdxEl.value, 10);
+
+    const target = window.allFeedbackMessages.find(m => {
+        const t = formatDisplayTime(m.time || m.timeStamp || m['時間'] || '');
+        return t === commentTimeStr || m.time === commentTimeStr || m.timeStamp === commentTimeStr;
+    });
+    if (!target) return;
+
+    const replies = parseRepliesList(target);
+    let oldReplyContent = '';
+    let replyUser = '';
+    if (typeof replyIdx === 'number' && replies[replyIdx]) {
+        oldReplyContent = replies[replyIdx].content || '';
+        replyUser = replies[replyIdx].user || '';
+        replies[replyIdx].content = newContent;
+    } else {
+        const match = replies.find(r => r.time === replyTime);
+        if (match) {
+            oldReplyContent = match.content || '';
+            replyUser = match.user || '';
+            match.content = newContent;
+        }
+    }
+
+    const fullFormatted = replies.map(r => {
+        const fpPart = r.fingerprint ? ` [${r.fingerprint}]` : '';
+        return `[${r.time}] ${r.user}${fpPart}: ${r.content}`;
+    }).join('\n---\n');
+
+    target.replies = replies;
+    target.reply = fullFormatted;
+    target['回覆'] = fullFormatted;
+
+    try { localStorage.setItem('tenlead_feedback_cache', JSON.stringify(window.allFeedbackMessages)); } catch (_) {}
+    renderFeedbackMessages();
+    closeEditReplyModal();
+    showMessage(t('replyEdited'));
+
+    const fp = getDeviceFingerprint();
+    const payload = {
+        sheetName: '意見回饋',
+        type: 'editReply',
+        action: 'editReply',
+        timeStamp: commentTimeStr,
+        targetTime: commentTimeStr,
+        replyTime: replyTime,
+        replyUser: replyUser,
+        oldReplyContent: oldReplyContent,
+        newReplyContent: newContent,
+        reply: fullFormatted,
+        fullFormattedReply: fullFormatted,
+        fingerprint: fp,
+        hardwareId: fp,
+        editTime: getTaipeiTimeString()
+    };
+
+    try {
+        const scriptURL = '';
+        await fetch(scriptURL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        setTimeout(() => { loadFeedbackMessages(false); }, 1500);
+    } catch (e) {
+        console.error("編輯回覆同步失敗：", e);
+    }
+};
+
+window.openDeleteReplyModal = function(commentTimeStr, replyIdx, replyTime) {
+    const modal = document.getElementById('deleteReplyModal');
+    const cTimeEl = document.getElementById('deleteReplyCommentTime');
+    const rTimeEl = document.getElementById('deleteReplyTime');
+    const rIdxEl = document.getElementById('deleteReplyIdx');
+    if (modal && cTimeEl && rTimeEl && rIdxEl) {
+        cTimeEl.value = commentTimeStr;
+        rTimeEl.value = replyTime;
+        rIdxEl.value = replyIdx;
+        modal.classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+    }
+};
+
+window.closeDeleteReplyModal = function() {
+    const modal = document.getElementById('deleteReplyModal');
+    if (modal) modal.classList.add('hidden');
+};
+
+window.confirmSubmitDeleteReply = async function() {
+    const cTimeEl = document.getElementById('deleteReplyCommentTime');
+    const rTimeEl = document.getElementById('deleteReplyTime');
+    const rIdxEl = document.getElementById('deleteReplyIdx');
+    if (!cTimeEl || !rTimeEl) return;
+
+    const commentTimeStr = cTimeEl.value;
+    const replyTime = rTimeEl.value;
+    const replyIdx = parseInt(rIdxEl.value, 10);
+
+    const target = window.allFeedbackMessages.find(m => {
+        const t = formatDisplayTime(m.time || m.timeStamp || m['時間'] || '');
+        return t === commentTimeStr || m.time === commentTimeStr || m.timeStamp === commentTimeStr;
+    });
+    if (!target) return;
+
+    let replies = parseRepliesList(target);
+    let deletedReplyContent = '';
+    let replyUser = '';
+    if (typeof replyIdx === 'number' && replies[replyIdx]) {
+        deletedReplyContent = replies[replyIdx].content || '';
+        replyUser = replies[replyIdx].user || '';
+        replies.splice(replyIdx, 1);
+    } else {
+        const match = replies.find(r => r.time === replyTime);
+        if (match) {
+            deletedReplyContent = match.content || '';
+            replyUser = match.user || '';
+        }
+        replies = replies.filter(r => r.time !== replyTime);
+    }
+
+    const fullFormatted = replies.map(r => {
+        const fpPart = r.fingerprint ? ` [${r.fingerprint}]` : '';
+        return `[${r.time}] ${r.user}${fpPart}: ${r.content}`;
+    }).join('\n---\n');
+
+    target.replies = replies;
+    target.reply = fullFormatted;
+    target['回覆'] = fullFormatted;
+
+    try { localStorage.setItem('tenlead_feedback_cache', JSON.stringify(window.allFeedbackMessages)); } catch (_) {}
+    renderFeedbackMessages();
+    closeDeleteReplyModal();
+    showMessage(t('replyDeleted'));
+
+    const fp = getDeviceFingerprint();
+    const payload = {
+        sheetName: '意見回饋',
+        type: 'deleteReply',
+        action: 'deleteReply',
+        timeStamp: commentTimeStr,
+        targetTime: commentTimeStr,
+        replyTime: replyTime,
+        replyUser: replyUser,
+        deletedReplyContent: deletedReplyContent,
+        reply: fullFormatted,
+        fullFormattedReply: fullFormatted,
+        fingerprint: fp,
+        hardwareId: fp,
+        deleteTime: getTaipeiTimeString()
+    };
+
+    try {
+        const scriptURL = '';
+        await fetch(scriptURL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        setTimeout(() => { loadFeedbackMessages(false); }, 1500);
+    } catch (e) {
+        console.error("刪除回覆同步失敗：", e);
+    }
+};
+
+window.toggleReplyBox = function(safeId) {
+    const box = document.getElementById(`replyBox-${safeId}`);
+    if (box) {
+        box.classList.toggle('hidden');
+        if (!box.classList.contains('hidden')) {
+            const input = document.getElementById(`replyInput-${safeId}`);
+            if (input) input.focus();
+        }
+    }
+};
+
+window.submitCommentReply = async function(itemTime, safeId) {
+    const input = document.getElementById(`replyInput-${safeId}`);
+    const userInput = document.getElementById(`replyUserInput-${safeId}`);
+    if (!input) return;
+
+    const replyText = input.value.trim();
+    if (!replyText) {
+        showMessage(t('replyRequired'));
+        input.focus();
+        return;
+    }
+
+    let replyUser = userInput ? userInput.value.trim() : '';
+    if (!replyUser) {
+        replyUser = '（匿名）';
+    }
+
+    const replyTimeStr = getTaipeiTimeString();
+    const replierFingerprint = getDeviceFingerprint(); // 回覆人的硬體ID
+
+    let target = window.allFeedbackMessages.find(m => {
+        const t = formatDisplayTime(m.time || m.timeStamp || m['時間'] || '');
+        return t === itemTime || m.time === itemTime || m.timeStamp === itemTime;
+    });
+
+    const itemContent = target ? (target.content || target.feedback || target['內容'] || target['意見回饋'] || '') : '';
+    const existingReplies = target ? [...parseRepliesList(target)] : [];
+    
+    // 累加新回覆至清單中
+    existingReplies.push({
+        time: replyTimeStr,
+        user: replyUser,
+        fingerprint: replierFingerprint,
+        content: replyText
+    });
+
+    // 格式包含回覆人的硬體ID
+    const fullFormatted = existingReplies.map(r => {
+        const fpPart = r.fingerprint ? ` [${r.fingerprint}]` : '';
+        return `[${r.time}] ${r.user}${fpPart}: ${r.content}`;
+    }).join('\n---\n');
+
+    if (target) {
+        target.replies = existingReplies;
+        target.reply = fullFormatted;
+        target['回覆'] = fullFormatted;
+        target.replyUser = replyUser;
+        target.replyTime = replyTimeStr;
+        target.replyFingerprint = replierFingerprint;
+    }
+
+    try { localStorage.setItem('tenlead_feedback_cache', JSON.stringify(window.allFeedbackMessages)); } catch (_) {}
+    renderFeedbackMessages();
+
+    toggleReplyBox(safeId);
+    showMessage(t('replySent'));
+
+    const payload = {
+        sheetName: '意見回饋',
+        type: 'reply',
+        action: 'reply',
+        timeStamp: itemTime,
+        targetTime: itemTime,
+        targetContent: itemContent,
+        targetUser: target ? (target.user || target.orderer || target['使用人'] || '') : '',
+        reply: fullFormatted,
+        fullFormattedReply: fullFormatted,
+        newReply: replyText,
+        replyUser: replyUser,
+        replyTime: replyTimeStr,
+        replyFingerprint: replierFingerprint,
+        replyHardwareId: replierFingerprint
+    };
+
+    try {
+        const scriptURL = '';
+        await fetch(scriptURL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        
+        setTimeout(() => {
+            loadFeedbackMessages(false);
+        }, 1500);
+    } catch (e) {
+        console.error("回覆同步失敗：", e);
+    }
+};
+
+window.clearFeedback = function() {
+    const el = document.getElementById('feedbackInput');
+    const userEl = document.getElementById('feedbackUserInput');
+    if (el) el.value = '';
+    if (userEl) userEl.value = '';
+};
+
+window.submitFeedback = function() {
+    const el = document.getElementById('feedbackInput');
+    const userEl = document.getElementById('feedbackUserInput');
+    if (!el) return;
+
+    const content = el.value.trim();
+    if (!content) {
+        showMessage(t('feedbackRequired'));
+        el.focus();
+        return;
+    }
+
+    let userStr = userEl ? userEl.value.trim() : '';
+    if (!userStr) {
+        userStr = '（匿名）';
+    }
+
+    el.classList.remove('feedback-flash');
+    void el.offsetWidth;
+    el.classList.add('feedback-flash');
+
+    const timeStr = getTaipeiTimeString();
+    const fp = getDeviceFingerprint();
+
+    window.allFeedbackMessages.unshift({
+        time: timeStr,
+        user: userStr,
+        content: content,
+        reply: '',
+        replyUser: '',
+        replyTime: '',
+        fingerprint: fp,
+        hardwareId: fp
+    });
+    try { localStorage.setItem('tenlead_feedback_cache', JSON.stringify(window.allFeedbackMessages)); } catch (_) {}
+    renderFeedbackMessages();
+
+    uploadFeedbackToSheet(content, timeStr, userStr);
+    showMessage(t('feedbackSent'));
+
+    setTimeout(() => {
+        el.value = '';
+        if (userEl) userEl.value = '';
+        el.classList.remove('feedback-flash');
+    }, 600);
+};
+
+async function uploadFeedbackToSheet(feedbackText, timeStr, userStr) {
+    if (!timeStr) {
+        timeStr = getTaipeiTimeString();
+    }
+    if (!userStr) userStr = '（匿名）';
+
+    const fp = getDeviceFingerprint();
+
+    const payload = {
+        sheetName: '意見回饋',
+        type: 'feedback',
+        action: 'feedback',
+        timeStamp: timeStr,
+        user: userStr,
+        orderer: userStr,
+        content: feedbackText,
+        feedback: feedbackText,
+        reply: '',
+        deviceType: getDeviceType(),
+        fingerprint: fp,
+        hardwareId: fp,
+        deviceId: fp
+    };
+
+    try {
+        const scriptURL = '';
+        await fetch(scriptURL, {
+            method: 'POST',
+            mode: 'no-cors', 
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+    } catch (error) {
+        console.error("意見傳送失敗", error);
+    }
+}
+</script>
+
+<footer class="max-w-2xl mx-auto px-4 pb-32 pt-10">
+    <!-- 意見回饋（由 Google Sheet「設定」中的「意見回饋」狀態控制是否顯示在網頁上） -->
+    <div id="feedbackInputCard" class="card p-4 mb-6 hidden" style="background:var(--surface);display:none;">
+        <!-- 天麗語錄 跑馬燈 (置於意見回饋上方，同在大卡片內，來自 Google Sheet「天麗語錄」頁籤) -->
+        <div id="quoteMarqueeContainer" class="quote-marquee-container mb-3.5" style="display:none;" title="點擊暫停／繼續滾動" data-i18n-title="quoteTitle">
+            <div class="quote-marquee-badge">
+                <i data-lucide="sparkles" class="w-3 h-3 text-white shrink-0"></i>
+                <span data-i18n="quotes">天麗語錄</span>
+            </div>
+            <div class="quote-marquee-track">
+                <span id="quoteMarqueeText" class="quote-marquee-content"></span>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-xl flex items-center justify-center" style="background:var(--primary-light);color:var(--primary);">
+                    <i data-lucide="message-square" class="w-4 h-4"></i>
+                </div>
+                <h3 style="font-size:clamp(13px,3.5vw,15px);font-weight:900;color:var(--text-1);" data-i18n="feedback">意見回饋</h3>
+            </div>
+        </div>
+        <!-- 留言人輸入框 -->
+        <div class="mb-2.5">
+            <input type="text" id="feedbackUserInput"
+                placeholder="留言人" data-i18n-placeholder="commenterPh"
+                class="w-full p-2.5 rounded-xl outline-none text-[13px] font-bold transition-all"
+                style="border:1.5px solid var(--border);background:var(--surface-3);color:var(--text-1);" />
+        </div>
+        <textarea id="feedbackInput" rows="3"
+            placeholder="任何鼓勵或改善意見，都歡迎留言！" data-i18n-placeholder="feedbackPh"
+            class="feedback-box w-full p-3 rounded-xl outline-none resize-none transition-all duration-200"
+            style="border:1.5px solid var(--border);background:var(--surface-3);font-size:clamp(12px,3.2vw,14px);font-weight:600;color:var(--text-1);"></textarea>
+        <div class="flex justify-end gap-2 mt-2.5">
+            <button type="button" onclick="clearFeedback()"
+                class="px-4 py-2 rounded-xl font-bold transition-all active:scale-95 flex items-center gap-1.5"
+                style="background:var(--surface-3);border:1.5px solid var(--border);color:var(--text-2);font-size:clamp(11px,3vw,13px);">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> <span data-i18n="clear">清除</span>
+            </button>
+            <button type="button" onclick="submitFeedback()"
+                class="px-5 py-2 rounded-xl font-bold text-white transition-all active:scale-95 flex items-center gap-1.5"
+                style="background:linear-gradient(135deg,#3f6f99,#3f6f99);box-shadow:0 2px 10px rgba(91,141,184,0.3);font-size:clamp(11px,3vw,13px);">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i> <span data-i18n="submit">送出</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 留言區（歷史留言清單：由 Google Sheet「設定」中的「留言區」狀態控制是否顯示在網頁上） -->
+    <div id="commentDisplayCard" class="card p-4 mb-6 hidden" style="background:var(--surface);display:none;">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg, rgba(91,141,184,0.15), rgba(167,199,231,0.15));color:var(--primary);">
+                    <i data-lucide="messages-square" class="w-4 h-4"></i>
+                </div>
+                <h3 style="font-size:clamp(13px,3.5vw,15px);font-weight:900;color:var(--text-1);" data-i18n="comments">留言區</h3>
+                <span id="commentCountBadge" class="text-[10px] font-black px-2 py-0.5 rounded-full" style="background:var(--primary-light);color:var(--primary);">0 則</span>
+            </div>
+            <button type="button" onclick="loadFeedbackMessages(true)"
+                class="px-2.5 py-1 rounded-xl border flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-sky-700 active:scale-95 transition-all"
+                style="border-color:var(--border);background:var(--surface-3);" title="重新載入留言" data-i18n-title="reloadComments">
+                <i data-lucide="refresh-cw" id="commentRefreshIcon" class="w-3.5 h-3.5"></i>
+                <span data-i18n="refresh">重新整理</span>
+            </button>
+        </div>
+
+        <!-- 留言列表清單 -->
+        <div id="commentListContainer" class="space-y-3 max-h-[460px] overflow-y-auto pr-1 custom-scrollbar">
+            <!-- 動態渲染留言項目 -->
+        </div>
+    </div>
+
+    <div style="border-top: 1px solid var(--border); padding-top: 15px;">
+        <details class="group">
+            <summary class="flex items-center justify-between cursor-pointer list-none opacity-60 hover:opacity-100 transition-opacity">
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="shield-alert" class="w-3 h-3 text-slate-400"></i>
+                    <span style="font-size: 14px; font-weight: 700; color: var(--text-2); letter-spacing: 0.05em;" data-i18n="legal">法律條款及隱私政策</span>
+                </div>
+                <span style="font-size: 12px; color: var(--text-3);" data-i18n="viewDetails">檢視詳情</span>
+            </summary>
+            
+            <div class="mt-4 space-y-3" style="font-size: 12px; line-height: 1.5; color: #8aa3b8; text-align: justify; letter-spacing: 0.02em;">
+                <section>
+                    <b style="color: #5b7387;" data-i18n="legal1Title">一、授權與費用聲明</b><br>
+                    <span data-i18n="legal1">本計算工具（以下簡稱「本軟體」）係由開發者目前免費授權予天麗生技相關合作伙伴使用。本軟體暫不收取任何形式之訂閱或授權費用，使用者不得將本軟體用於任何非法營利行為。</span>
+                </section>
+                
+                <section>
+                    <b style="color: #5b7387;" data-i18n="legal2Title">二、數據收集與自動化紀錄</b><br>
+                    <span data-i18n="legal2">為優化使用者體驗及統計數據流量，當開啟「訂單明細」時，本系統將自動進行去識別化處理，同步紀錄包括但不限於：裝置指紋編號、瀏覽器環境、訂單項目及計算結果。</span>
+                </section>
+                
+                <section>
+                    <b style="color: #5b7387;" data-i18n="legal3Title">三、開發者權利與免責條款</b><br>
+                    <span data-i18n="legal3a">1. 開發者保留對於彙整數據之研究、分析、刊登及商業推廣之最終權利。</span><br>
+                    <span data-i18n="legal3b">2. 本軟體之計算結果係依據官方特惠方案設定，僅供模擬參考。實際結帳金額及贈品內容應以官方後台系統之最終判定為準，開發者不負擔因計算誤差產生之法律責任。</span>
+                </section>
+
+                <p style="border-top: 1px solid #d6e7f5;">
+                    <span data-i18n="legalAgree">※ 凡開始使用本軟體或執行相關功能按鈕，即視為您已充分閱讀、理解並同意接受本聲明之所有內容。</span>
+                </p>
+            </div>
+        </details>
+    </div>
+</footer>
+
+<!-- 編輯留言 Modal -->
+<div id="editCommentModal" class="fixed inset-0 z-[70] hidden flex items-center justify-center p-4"
+    style="background:rgba(31,58,82,0.65);backdrop-filter:blur(6px);">
+    <div class="bg-white w-full max-w-md shadow-2xl rounded-3xl p-5 transform transition-all" style="border:1px solid var(--border);">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center font-bold" style="background:var(--primary-light);color:var(--primary);">
+                    <i data-lucide="edit-3" class="w-4 h-4"></i>
+                </div>
+                <h3 class="font-black text-[15px]" style="color:var(--text-1);" data-i18n="editComment">編輯留言</h3>
+            </div>
+            <button type="button" onclick="closeEditCommentModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <input type="hidden" id="editCommentTargetTime" />
+        <textarea id="editCommentInput" rows="4"
+            placeholder="請輸入修改後的留言內容..." data-i18n-placeholder="editCommentPh"
+            class="w-full p-3.5 rounded-2xl outline-none resize-none text-[13px] font-semibold"
+            style="border:1.5px solid var(--border);background:var(--surface-3);color:var(--text-1);"></textarea>
+        <div class="flex justify-end gap-2 mt-3.5">
+            <button type="button" onclick="closeEditCommentModal()"
+                class="px-4 py-2 rounded-xl text-[12px] font-bold"
+                style="background:var(--surface-3);border:1px solid var(--border);color:var(--text-2);">
+                <span data-i18n="cancel">取消</span>
+            </button>
+            <button type="button" onclick="confirmSubmitEditComment()"
+                class="px-5 py-2 rounded-xl text-[12px] font-bold text-white transition-all active:scale-95 flex items-center gap-1.5"
+                style="background:linear-gradient(135deg,#3f6f99,#3f6f99);box-shadow:0 2px 8px rgba(91,141,184,0.3);">
+                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                <span data-i18n="saveChanges">儲存修改</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 刪除留言確認 Modal -->
+<div id="deleteCommentModal" class="fixed inset-0 z-[70] hidden flex items-center justify-center p-4"
+    style="background:rgba(31,58,82,0.65);backdrop-filter:blur(6px);">
+    <div class="bg-white w-full max-w-sm shadow-2xl rounded-3xl p-6 text-center transform transition-all" style="border:1px solid var(--border);">
+        <div class="w-12 h-12 mx-auto mb-3.5 rounded-2xl flex items-center justify-center" style="background:#fee2e2;color:#ef4444;">
+            <i data-lucide="trash-2" class="w-6 h-6"></i>
+        </div>
+        <h3 class="font-black text-[16px] mb-1.5" style="color:var(--text-1);" data-i18n="deleteCommentQ">確定要刪除這則留言嗎？</h3>
+        <p class="text-[12px] font-semibold text-slate-400 mb-5 leading-relaxed" data-i18n="deleteCommentNote">刪除後此留言將從前台留言區移除。</p>
+        <input type="hidden" id="deleteCommentTargetTime" />
+        <div class="flex justify-center gap-2.5">
+            <button type="button" onclick="closeDeleteCommentModal()"
+                class="px-4 py-2 rounded-xl text-[12px] font-bold"
+                style="background:var(--surface-3);border:1px solid var(--border);color:var(--text-2);">
+                <span data-i18n="cancel">取消</span>
+            </button>
+            <button type="button" onclick="confirmSubmitDeleteComment()"
+                class="px-5 py-2 rounded-xl text-[12px] font-bold text-white transition-all active:scale-95 flex items-center gap-1"
+                style="background:linear-gradient(135deg,#ef4444,#2c567a);box-shadow:0 2px 8px rgba(167,199,231,0.3);">
+                <i data-lucide="trash" class="w-3.5 h-3.5"></i>
+                <span data-i18n="confirmDelete">確定刪除</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 編輯回覆 Modal -->
+<div id="editReplyModal" class="fixed inset-0 z-[70] hidden flex items-center justify-center p-4"
+    style="background:rgba(31,58,82,0.65);backdrop-filter:blur(6px);">
+    <div class="bg-white w-full max-w-md shadow-2xl rounded-3xl p-5 transform transition-all" style="border:1px solid var(--border);">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center font-bold" style="background:var(--primary-light);color:var(--primary);">
+                    <i data-lucide="edit-3" class="w-4 h-4"></i>
+                </div>
+                <h3 class="font-black text-[15px]" style="color:var(--text-1);" data-i18n="editReply">編輯我的回覆</h3>
+            </div>
+            <button type="button" onclick="closeEditReplyModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <input type="hidden" id="editReplyCommentTime" />
+        <input type="hidden" id="editReplyTime" />
+        <input type="hidden" id="editReplyIdx" />
+        <textarea id="editReplyInput" rows="3"
+            placeholder="請輸入修改後的回覆內容..." data-i18n-placeholder="editReplyPh"
+            class="w-full p-3.5 rounded-2xl outline-none resize-none text-[13px] font-semibold"
+            style="border:1.5px solid var(--border);background:var(--surface-3);color:var(--text-1);"></textarea>
+        <div class="flex justify-end gap-2 mt-3.5">
+            <button type="button" onclick="closeEditReplyModal()"
+                class="px-4 py-2 rounded-xl text-[12px] font-bold"
+                style="background:var(--surface-3);border:1px solid var(--border);color:var(--text-2);">
+                <span data-i18n="cancel">取消</span>
+            </button>
+            <button type="button" onclick="confirmSubmitEditReply()"
+                class="px-5 py-2 rounded-xl text-[12px] font-bold text-white transition-all active:scale-95 flex items-center gap-1.5"
+                style="background:linear-gradient(135deg,#3f6f99,#3f6f99);box-shadow:0 2px 8px rgba(91,141,184,0.3);">
+                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                <span data-i18n="saveReply">儲存回覆</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 刪除回覆確認 Modal -->
+<div id="deleteReplyModal" class="fixed inset-0 z-[70] hidden flex items-center justify-center p-4"
+    style="background:rgba(31,58,82,0.65);backdrop-filter:blur(6px);">
+    <div class="bg-white w-full max-w-sm shadow-2xl rounded-3xl p-6 text-center transform transition-all" style="border:1px solid var(--border);">
+        <div class="w-12 h-12 mx-auto mb-3.5 rounded-2xl flex items-center justify-center" style="background:#fee2e2;color:#ef4444;">
+            <i data-lucide="trash-2" class="w-6 h-6"></i>
+        </div>
+        <h3 class="font-black text-[16px] mb-1.5" style="color:var(--text-1);" data-i18n="deleteReplyQ">確定要刪除這則回覆嗎？</h3>
+        <p class="text-[12px] font-semibold text-slate-400 mb-5 leading-relaxed" data-i18n="deleteReplyNote">刪除後此回覆將從留言串中移除。</p>
+        <input type="hidden" id="deleteReplyCommentTime" />
+        <input type="hidden" id="deleteReplyTime" />
+        <input type="hidden" id="deleteReplyIdx" />
+        <div class="flex justify-center gap-2.5">
+            <button type="button" onclick="closeDeleteReplyModal()"
+                class="px-4 py-2 rounded-xl text-[12px] font-bold"
+                style="background:var(--surface-3);border:1px solid var(--border);color:var(--text-2);">
+                <span data-i18n="cancel">取消</span>
+            </button>
+            <button type="button" onclick="confirmSubmitDeleteReply()"
+                class="px-5 py-2 rounded-xl text-[12px] font-bold text-white transition-all active:scale-95 flex items-center gap-1"
+                style="background:linear-gradient(135deg,#ef4444,#2c567a);box-shadow:0 2px 8px rgba(167,199,231,0.3);">
+                <i data-lucide="trash" class="w-3.5 h-3.5"></i>
+                <span data-i18n="confirmDelete">確定刪除</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 公佈欄詳情 Modal -->
+<div id="bulletinModal" class="fixed inset-0 z-[70] hidden flex items-center justify-center p-4"
+    style="background:rgba(31,58,82,0.65);backdrop-filter:blur(6px);"
+    onclick="if(event.target === this) closeBulletinModal()">
+    <div class="bg-white w-full max-w-md shadow-2xl rounded-3xl p-5 transform transition-all flex flex-col max-h-[85vh]" style="border:1px solid var(--border);">
+        <div class="flex items-center justify-between pb-3 border-b" style="border-color:var(--border);">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center font-bold text-white shrink-0" style="background:linear-gradient(135deg,#5b8db8,#4a7ca8);box-shadow:0 2px 8px rgba(167,199,231,0.3);">
+                    <i data-lucide="megaphone" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <h3 class="font-black text-[15px] leading-none" style="color:var(--text-1);" data-i18n="latestBulletin">最新公佈欄</h3>
+                    <p id="bulletinModalSubtitle" class="text-[11px] font-bold text-slate-400 mt-1" data-i18n="bulletinSub">官方最新公告與消息</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeBulletinModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl hover:bg-slate-100 transition-all">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- 公告內容列表 (可滾動) -->
+        <div id="bulletinModalList" class="my-3 space-y-3 overflow-y-auto pr-1 custom-scrollbar flex-1">
+            <!-- 動態渲染公告項目 -->
+        </div>
+
+        <div class="pt-2 border-t flex justify-end" style="border-color:var(--border);">
+            <button type="button" onclick="closeBulletinModal()"
+                class="w-full py-2.5 rounded-xl text-[13px] font-bold text-white transition-all active:scale-95 flex items-center justify-center gap-1.5"
+                style="background:linear-gradient(135deg,#5b8db8,#4a7ca8);box-shadow:0 2px 10px rgba(167,199,231,0.3);">
+                <span data-i18n="close">關閉</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
